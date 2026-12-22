@@ -301,6 +301,8 @@ window.aruka_san_timer = setInterval(function () {
     }, 40);
   }
   if (!over) $o.remove();
+  // 変わっていないときは何も書き換えない（スマホの負担を減らす）
+  var now = [on, over, san].join(); if ($h[0].aruka_now === now) return; $h[0].aruka_now = now;
   $h.toggle(on && !over);
   $b.children(".aruka_mist").toggle(on && san <= 30).toggleClass("deep", san <= 15);
   if (!on) return;
@@ -311,7 +313,7 @@ window.aruka_san_timer = setInterval(function () {
 ; ---- メニューの「エンディング一覧」用 ----
 [loadjs storage="aruka_endings.js"]
 ; ---- 効果音（中身は data/others/aruka_sound.js） ----
-[loadjs storage="aruka_sound.js"][loadjs storage="aruka_play.js"]
+[loadjs storage="aruka_smooth.js"][loadjs storage="aruka_sound.js"][loadjs storage="aruka_play.js"]
 
 ; ---- 場面用のBGM（同じ曲が流れていれば何もしない）----
 [macro name="bgm_mad"]

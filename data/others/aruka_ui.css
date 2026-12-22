@@ -381,3 +381,12 @@
 .aruka_play span::after { content: ""; position: absolute; left: -6px; right: -6px; top: -22px; bottom: -14px; }  /* 指で押しやすいよう、見た目より広く反応させる */
 .aruka_play span.on { color: #FFFFFF; background: #F08E84; box-shadow: 0 2px 0 #D9706A; }
 @media (hover: hover) { .aruka_play span:not(.on):hover { background: #FDE5E0; } }
+
+/* ---- スマホの負担を減らす ---- */
+.tyrano_base, .tyrano_base * { touch-action: manipulation; }   /* ダブルタップの拡大を防ぐ（すばやい連続タップを受け付けるため） */
+.aruka_cats, .tyrano_chara, .fx_smoke { will-change: transform, opacity; }
+@media (pointer: coarse) {
+  /* 光がゆれる演出は処理が重いので、スマホでは光ったままにする */
+  .fx_glow { animation: none; filter: drop-shadow(0 0 14px rgba(255, 214, 90, 0.95)); }
+  .gold_die { animation: aruka_gold_fall 1.1s cubic-bezier(0.3, 0, 0.6, 1) both; filter: drop-shadow(0 0 16px rgba(255, 205, 70, 0.95)); }
+}

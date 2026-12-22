@@ -9,13 +9,14 @@
 (function () {
   var kag = TYRANO.kag;
   if (kag.tmp.ready_audio || $(".aruka_tap").length) return;
-  var $tap = $('<div class="aruka_tap" style="position:absolute;left:0;top:0;width:1280px;height:720px;z-index:999999999;background:#FFF6EA;cursor:pointer"><div style="visibility:hidden"><b>アルカちゃんのおつかい</b><span>タップしてはじめる</span><i>音が出ます</i></div></div>');
+  var $tap = $('<div class="aruka_tap" style="position:absolute;left:0;top:0;width:1280px;height:720px;z-index:999999999;background:#FFF6EA;cursor:pointer"><u style="position:absolute;left:0;right:0;top:340px;text-align:center;text-decoration:none;font-size:26px;color:#9A857D">読み込み中…</u><div style="visibility:hidden"><b>アルカちゃんのおつかい</b><span>タップしてはじめる</span><i>音が出ます</i></div></div>');
   $(".tyrano_base").append($tap);
   // 飾り（CSSとフォント）が読み込めてから文字を見せる
   var t0 = Date.now(), wait = setInterval(function () {
     if ($tap.css("text-align") != "center") return;
-    if (document.fonts && document.fonts.check && !document.fonts.check("52px ArukaMaru", "アルカ") && Date.now() - t0 < 4000) return;
-    clearInterval(wait); $tap.children().css("visibility", "visible");
+    if (document.fonts && document.fonts.check && !document.fonts.check("52px ArukaMaru", "アルカ") && Date.now() - t0 < 6000) return;
+    if (!window.aruka_first_ready && Date.now() - t0 < 9000) return;   // 最初の場面の絵も先に読み込んでおく
+    clearInterval(wait); $tap.children("u").remove(); $tap.children().css("visibility", "visible");
   }, 50);
   document.getElementById("tyrano_base").addEventListener("click", function () {
     clearInterval(wait); $tap.addClass("out"); setTimeout(function () { $tap.remove(); }, 500);
@@ -29,6 +30,7 @@
 [cm]
 ; ---- 見た目の準備（本編と同じCSS・フォント・システム画面）----
 [loadcss file="./data/others/aruka_ui.css"]
+[loadjs storage="aruka_smooth.js"]
 [loadjs storage="aruka_endings.js"][loadjs storage="aruka_sound.js"]
 [sysview type="menu" storage="./data/others/aruka_menu.html"]
 [sysview type="save" storage="./data/others/aruka_save.html"]

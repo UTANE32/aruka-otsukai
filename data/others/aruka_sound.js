@@ -59,7 +59,7 @@
       if (t && !last.hit) for (var i = 0; i < CUES.length; i++) if (CUES[i][0].test(t)) { last.hit = CUES[i][1]; play(last.hit); break; }
     }
     // 背景
-    var m = /([\w]+\.jpg)/.exec($(".base_fore").last().css("background-image") || ""), bg = m ? m[1] : "";  // 裏に前の背景が残ることがあるので、いちばん手前を見る
+    var m = /([\w]+\.jpg)/.exec(($(".base_fore").last()[0] || { style: {} }).style.backgroundImage || ""), bg = m ? m[1] : "";  // 裏に前の背景が残ることがあるので、いちばん手前を見る
     if (bg !== last.bg) { if (last.bg !== null && BG[bg]) play(BG[bg]); last.bg = bg; }
     // ダイスとサイレンは、出ているあいだ鳴り続ける
     var roll = k.stat.f.aruka_rolling === true && $(".dice_num").length > 0, siren = $(".siren_light").length > 0;
@@ -73,7 +73,7 @@
     if (b && b.rate) { var r = (/aruka_normal/.test(k.stat.current_bgm || "") && k.stat.f.aruka_hud !== false && san <= 30) ? (san <= 15 ? 0.8 : 0.9) : 1; if (b.rate() !== r) b.rate(r); }
   }
   if (window.aruka_sound_timer) clearInterval(window.aruka_sound_timer);
-  window.aruka_sound_timer = setInterval(watch, 80);
+  window.aruka_sound_timer = setInterval(watch, 110);
   // ボタン（選択肢・メニュー・セーブ画面など）
   document.removeEventListener("click", window.aruka_sound_click, true);
   window.aruka_sound_click = function (e) {
