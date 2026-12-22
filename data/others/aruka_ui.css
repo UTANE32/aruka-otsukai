@@ -406,14 +406,16 @@
 .glink_button.aruka_down { background: #F08E84 !important; color: #FFFFFF !important; transform: translateY(3px); }
 
 /* ---- 確認の画面（本体の remodal）を、ほかの画面と同じ見た目に ---- */
-.remodal-overlay { background: rgba(74, 59, 54, 0.55) !important; }
+/* 大きさはゲーム画面の幅（--g）に合わせる。縦画面でも大きくなりすぎない。後ろは黒で暗くして、左右・上下の余白の黒とそろえる */
+.remodal-overlay, .remodal-wrapper, .aruka_saving { --g: min(100vw, 177.78vh); }
+.remodal-overlay { background: rgba(0, 0, 0, 0.5) !important; }
 .remodal-overlay, .remodal { animation-duration: 0.12s !important; }
-.remodal { width: auto !important; max-width: min(560px, 86vw) !important; min-width: min(420px, 80vw); box-sizing: border-box; padding: min(34px, 6vh) min(38px, 5vw) min(30px, 6vh) !important;
-  background: #FFF6EA !important; border: 4px solid #F08E84; border-radius: 26px; outline: 2px dashed #F7C4BE; outline-offset: -14px; box-shadow: 0 7px 0 #D9706A; font-family: ArukaMaru, sans-serif !important; color: #4A3B36 !important; }
-.remodal h1 { margin: 0 0 min(22px, 4vh) !important; font: bold min(26px, 7.5vh)/1.5 ArukaMaru, sans-serif !important; color: #4A3B36 !important; }
-.remodal h1 small { display: block; margin-top: 4px; font-size: 0.62em; font-weight: bold; color: #9A857D; }
+.remodal { width: auto !important; min-width: 0; max-width: 92vw !important; box-sizing: border-box; padding: clamp(18px, calc(var(--g) * 0.027), 34px) clamp(18px, calc(var(--g) * 0.03), 38px) clamp(16px, calc(var(--g) * 0.024), 30px) !important;
+  background: #FFF6EA !important; border: clamp(3px, calc(var(--g) * 0.003), 4px) solid #F08E84; border-radius: clamp(16px, calc(var(--g) * 0.02), 26px); outline: clamp(1px, calc(var(--g) * 0.0016), 2px) dashed #F7C4BE; outline-offset: clamp(-14px, calc(var(--g) * -0.011), -8px); box-shadow: 0 clamp(4px, calc(var(--g) * 0.0055), 7px) 0 #D9706A; font-family: ArukaMaru, sans-serif !important; color: #4A3B36 !important; }
+.remodal h1 { margin: 0 0 clamp(10px, calc(var(--g) * 0.017), 22px) !important; font: bold clamp(15px, calc(var(--g) * 0.0205), 26px)/1.5 ArukaMaru, sans-serif !important; color: #4A3B36 !important; }
+.remodal h1 small { display: block; margin-top: 4px; font-size: max(11px, 0.62em); font-weight: bold; color: #9A857D; }
 .remodal br, .remodal .remodal_txt { display: none; }
-.remodal-confirm, .remodal-cancel { min-width: min(168px, 32vw) !important; margin: 0 7px; padding: min(12px, 2.6vh) 0 !important; font: bold min(21px, 6vh)/1.3 ArukaMaru, sans-serif !important; border-radius: 999px !important;
+.remodal-confirm, .remodal-cancel { min-width: clamp(92px, calc(var(--g) * 0.132), 168px) !important; margin: 0 clamp(4px, calc(var(--g) * 0.0055), 7px); padding: clamp(8px, calc(var(--g) * 0.0095), 12px) 0 !important; font: bold clamp(14px, calc(var(--g) * 0.0165), 21px)/1.3 ArukaMaru, sans-serif !important; border-radius: 999px !important;
   border: 3px solid #F08E84 !important; cursor: pointer; transition: none !important; touch-action: manipulation; }
 .remodal-cancel { background: #FFFBF5 !important; color: #4A3B36 !important; box-shadow: 0 4px 0 #EFA9A1; }
 .remodal-confirm { background: #F08E84 !important; color: #FFFFFF !important; box-shadow: 0 4px 0 #D9706A; }
@@ -438,4 +440,4 @@
 /* ---- セーブ中の表示 ---- */
 .aruka_saving { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 2000000000; display: flex; align-items: center; justify-content: center; }
 .aruka_saving.done { pointer-events: none; }
-.aruka_saving b { padding: 0.5em 1.6em; border-radius: 999px; border: 3px solid #F08E84; background: #FFF6EA; color: #D9706A; font: bold min(24px, 6vh)/1.4 ArukaMaru, sans-serif; box-shadow: 0 4px 0 #D9706A; }
+.aruka_saving b { padding: 0.5em 1.6em; border-radius: 999px; border: 3px solid #F08E84; background: #FFF6EA; color: #D9706A; font: bold clamp(14px, calc(var(--g) * 0.019), 24px)/1.4 ArukaMaru, sans-serif; box-shadow: 0 4px 0 #D9706A; }

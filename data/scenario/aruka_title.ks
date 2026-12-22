@@ -77,7 +77,7 @@ tf.aruka_open = (base >= 13);
 [endscript]
 [ptext layer="1" name="title_count" x="0" y="678" width="1280" align="center" size="20" bold="bold" face="ArukaMaru" color="0xd9706a" text="&'見つけたエンド　' + tf.aruka_count + ' / 23' + (sf.aruka_gold ? '　　★金のダイス' : '')"]
 ; ---- 右下のバージョン表示。更新したら、下の text の数字を変える（小さな修正 1.1.1／機能の追加 1.2.0） ----
-[ptext layer="1" name="title_count" x="1040" y="680" width="222" align="right" size="18" bold="bold" face="ArukaMaru" color="0xb0766c" text="Ver. 1.2.1"]
+[ptext layer="1" name="title_count" x="1040" y="680" width="222" align="right" size="18" bold="bold" face="ArukaMaru" color="0xb0766c" text="Ver. 1.2.2"]
 
 *buttons
 [if exp="tf.aruka_open"]
