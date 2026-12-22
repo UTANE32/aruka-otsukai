@@ -41,6 +41,10 @@
 (function () {
   var kag = TYRANO.kag;
   if (kag.tmp.ready_audio) return;
+  // タイトルが出た瞬間から曲を流すため、最初に1回だけタップしてもらう（見た目は aruka_ui.css の .aruka_tap）
+  var $tap = $('<div class="aruka_tap"><b>アルカちゃんのおつかい</b><span>タップしてはじめる</span><i>音が出ます</i></div>');
+  $(".tyrano_base").append($tap);
+  $tap.on("click", function () { $tap.addClass("out"); setTimeout(function () { $tap.remove(); }, 500); });
   document.getElementById("tyrano_base").addEventListener("click", function () {
     if (kag.tmp.ready_audio) return;
     kag.readyAudio();
