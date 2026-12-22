@@ -380,13 +380,15 @@
 @keyframes aruka_tap_pulse { 50% { transform: scale(1.05); } }
 
 /* ---- 会話中のオート・スキップのボタン（セリフ枠の右上） ---- */
-.aruka_play { position: absolute; left: 948px; top: 420px; z-index: 99999990; display: none; white-space: nowrap; }
-.aruka_play span { display: inline-block; box-sizing: border-box; width: 132px; height: 54px; line-height: 46px; margin-left: 8px; text-align: center; cursor: pointer;
-  font: bold 21px/46px ArukaMaru, sans-serif; color: #D9706A; background: #FFFBF5; border: 4px solid #F08E84; border-radius: 27px; box-shadow: 0 4px 0 #EFA9A1;
+.aruka_play { position: absolute; left: 1090px; top: 414px; z-index: 99999990; display: none; white-space: nowrap; }
+.aruka_play span { position: relative; display: inline-block; vertical-align: top; box-sizing: border-box; width: 62px; height: 62px; margin-right: 10px; cursor: pointer;
+  background: #FFFBF5; border: 3px solid #EF8F86; border-radius: 50%; box-shadow: 0 4px 0 #EBB2AC;
   user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.aruka_play span { position: relative; }
-.aruka_play span::after { content: ""; position: absolute; left: -6px; right: -6px; top: -22px; bottom: -14px; }  /* 指で押しやすいよう、見た目より広く反応させる */
-.aruka_play span.on { color: #FFFFFF; background: #F08E84; box-shadow: 0 2px 0 #D9706A; }
+.aruka_play svg { display: block; width: 40px; height: 40px; margin: 8px; pointer-events: none; }
+.aruka_play path { fill: #EF8F86; stroke: #EF8F86; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.aruka_play .pause { display: none; stroke-width: 4; } .aruka_play .on .play { display: none; } .aruka_play .on .pause { display: inline; }   /* オート中は「止める」の印に */
+.aruka_play span::after { content: ""; position: absolute; left: -5px; right: -5px; top: -18px; bottom: -12px; }  /* 指で押しやすいよう、見た目より広く反応させる */
+.aruka_play span.on { background: #EF8F86; box-shadow: 0 2px 0 #D9706A; } .aruka_play .on path { fill: #FFFFFF; stroke: #FFFFFF; }
 @media (hover: hover) { .aruka_play span:not(.on):hover { background: #FDE5E0; } }
 
 /* ---- スマホの負担を減らす ---- */

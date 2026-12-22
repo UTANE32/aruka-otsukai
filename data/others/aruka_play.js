@@ -13,11 +13,12 @@
     var t = k.ftag.array_tag && k.ftag.array_tag[k.ftag.current_order_index];
     return !!t && (t.name == "p" || t.name == "l") && $(".layer_event_click").css("display") != "none" && !k.stat.is_adding_text && !k.stat.is_strong_stop && !k.stat.is_wait;
   }
-  // いま会話中か（タイトル・選択肢・ダイス・エンド画面・メニューではボタンを隠す）
-  function talking(k) {
+  // ボタンを出す場面か（タイトル・選択肢・ダイス・エンド画面では隠す。メニューを開いている間は、後ろにそのまま見せておく）
+  function shown(k) {
     return k.stat.f.aruka_hud !== false && $(".message0_fore").css("display") != "none" && !k.stat.is_hide_message && !k.stat.f.aruka_rolling
-      && !$(".glink_button, .end_ui, .aruka_gold, .aruka_tap").length && $(".layer_menu").css("display") == "none";
+      && !$(".glink_button, .end_ui, .aruka_gold, .aruka_tap").length;
   }
+  function talking(k) { return shown(k) && $(".layer_menu").css("display") == "none"; }   // いま会話を進められるか
   function tap() { $(".layer_event_click").trigger("click"); }
   function setAuto(on) { auto = on; key = ""; }
   function setSkip(on) {
@@ -25,7 +26,9 @@
     if (on) { setAuto(false); if (waiting(k)) tap(); }
   }
   function build() {
-    var $b = $('<div class="aruka_play"><span class="auto">オート</span><span class="skip">スキップ</span></div>');
+    var $b = $('<div class="aruka_play" data-html2canvas-ignore="true">'   // セーブのサムネイルには写さない
+      + '<span class="auto" title="オート" role="button" aria-label="オート"><svg viewBox="0 0 24 24"><path class="play" d="M8 5.5v13l10.5-6.5z"/><path class="pause" d="M8.5 6v12M15.5 6v12"/></svg></span>'
+      + '<span class="skip" title="スキップ" role="button" aria-label="スキップ"><svg viewBox="0 0 24 24"><path d="M4.5 6.5v11l7.5-5.5zM13 6.5v11l7.5-5.5z"/></svg></span></div>');
     // ゲーム本体に「画面をタップした」と思われないように、ここで止める
     $b.on("mousedown mouseup touchstart touchend click", function (e) { e.stopPropagation(); });
     window.aruka_press($b.find("span"), function () {
@@ -37,7 +40,7 @@
   }
   function draw(k) {
     var $b = $(".aruka_play"); if (!$b.length) $b = build();
-    $b.toggle(talking(k)); $b.find(".auto").toggleClass("on", auto); $b.find(".skip").toggleClass("on", k.stat.is_skip === true);
+    $b.toggle(shown(k)); $b.find(".auto").toggleClass("on", auto); $b.find(".skip").toggleClass("on", k.stat.is_skip === true);
   }
   function tick() {
     var k = kag(); if (!k || !k.stat || !k.stat.f || !$(".tyrano_base").length) return;
