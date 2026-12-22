@@ -1,0 +1,64 @@
+<div class="aruka_sys aruka_sys_save">
+	<!-- セーブ画面（[sysview type="save"] で差し替え）
+	     menu_close / area_save_list / save_list / save_display_area / data-num は本体が使うので変えないこと -->
+	<img class="aruka_sys_bg" src="./data/image/ui/system_bg.png">
+
+	<div class="aruka_sys_title">SAVE</div>
+	<div class="aruka_sys_sub">セーブする場所を選んでね</div>
+	<div class="aruka_sys_close menu_close">×</div>
+
+	<div class="area_save_list">
+		<ul class="save_list">
+			{{for array_save}}
+			<li class="save_display_area save_list_item {{if save_date == ""}}is_empty{{/if}}" data-num="{{:num}}">
+				<span class="save_list_item_thumb">
+					{{if img_data != ""}}
+					<img src="{{:img_data}}">
+					{{else}}
+					<span class="aruka_noimage">NO DATA</span>
+					{{/if}}
+				</span>
+				<span class="save_list_item_area">
+					<span class="aruka_slot_no">No.{{:num + 1}}</span>
+					<span class="save_list_item_date">{{:save_date}}</span>
+					<span class="save_list_item_text">{{:title}}</span>
+				</span>
+				{{if save_date != ""}}<span class="aruka_del">消す</span>{{/if}}
+			</li>
+			{{/for}}
+		</ul>
+	</div>
+	<!-- ページ切替（一覧の下） -->
+	<div class="aruka_pages"><span data-page="0">1ページ目（No.1〜10）</span><span data-page="1">2ページ目（No.11〜20）</span></div>
+<script>
+	// 10個ずつのページ切替。最後に見ていたページを覚えておく
+	function aruka_show_page(p) {
+		window.aruka_page = p;
+		$(".aruka_pages span").removeClass("on").filter("[data-page=" + p + "]").addClass("on");
+		$(".aruka_sys .save_display_area").each(function () { $(this).toggle(Math.floor(parseInt($(this).attr("data-num")) / 10) == p); });
+	}
+	$(".aruka_pages span").click(function (e) { e.stopPropagation(); aruka_show_page(parseInt($(this).attr("data-page"))); });
+	aruka_show_page(window.aruka_page || 0);
+
+	// 「消す」ボタン：1回目で確認に変わり、もう1回押すとその枠のデータを消す（元に戻せない）
+	$(".aruka_del").click(function (e) {
+		e.stopPropagation();
+		var $b = $(this), $li = $b.closest(".save_display_area"), num = parseInt($li.attr("data-num"));
+		if (!$b.hasClass("sure")) {
+			$(".aruka_del.sure").removeClass("sure").text("消す");
+			$b.addClass("sure").text("本当に？");
+			setTimeout(function () { $b.removeClass("sure").text("消す"); }, 4000);
+			return;
+		}
+		var kag = TYRANO.kag, d = kag.menu.getSaveData();
+		d.data[num] = { title: $.lang("not_saved"), current_order_index: 0, save_date: "", img_data: "", stat: {} };
+		$.setStorage(kag.config.projectID + "_tyrano_data", d, kag.config.configSave);
+		$li.addClass("is_empty");
+		$li.find(".save_list_item_thumb").html('<span class="aruka_noimage">NO DATA</span>');
+		$li.find(".save_list_item_date").text("");
+		$li.find(".save_list_item_text").text($.lang("not_saved"));
+		if ($li.closest(".aruka_sys_load").length) $li.off("click");
+		$b.remove();
+	});
+</script>
+</div>

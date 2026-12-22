@@ -1,0 +1,28 @@
+<div class="aruka_sys aruka_sys_menu">
+	<!-- メニュー画面（[sysview type="menu"] で差し替え）
+	     menu_save / menu_load / menu_back_title / menu_close はティラノ本体がクリック処理を付けるクラス名 -->
+	<!-- block_menu：セーブ／ロード画面を開いたとき本体が自動で隠す部分 -->
+	<div class="block_menu">
+		<img class="aruka_sys_bg" src="./data/image/ui/menu_overlay.png">
+		<div class="aruka_menu_title">MENU</div>
+		<div class="aruka_sys_btn menu_save" style="top:190px;">セーブ</div>
+		<div class="aruka_sys_btn menu_load" style="top:258px;">ロード</div>
+		<div class="aruka_sys_btn aruka_menu_log" style="top:326px;">バックログ</div>
+		<div class="aruka_sys_btn aruka_menu_end" style="top:394px;">エンディング一覧</div>
+		<div class="aruka_sys_btn menu_back_title" style="top:462px;">タイトルへ</div>
+		<div class="aruka_sys_btn menu_close" style="top:556px;">ゲームに戻る</div>
+	</div>
+
+<script>
+	// バックログ（本体のメニューにはボタンが無いので自前で呼ぶ）
+	$(".aruka_menu_log").click(function (e) {
+		TYRANO.kag.menu.displayLog();
+		e.stopPropagation();
+	});
+	// エンディング一覧（data/others/aruka_endings.js）。閉じるとメニューに戻る
+	$(".aruka_menu_end").click(function (e) {
+		e.stopPropagation();
+		window.aruka_show_endings($(".aruka_sys_menu"));
+	});
+</script>
+</div>

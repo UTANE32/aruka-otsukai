@@ -1,0 +1,363 @@
+/* ---- フォント：Zen Maru Gothic（SIL Open Font License 1.1 / data/others/font/OFL.txt） ---- */
+@font-face {
+  font-family: "ArukaMaru";
+  src: url("./font/ZenMaruGothic-Medium.woff2") format("woff2");
+  font-weight: normal;
+}
+@font-face {
+  font-family: "ArukaMaru";
+  src: url("./font/ZenMaruGothic-Bold.woff2") format("woff2");
+  font-weight: bold;
+}
+
+/* アルカちゃんのおつかい UI（メッセージ枠 message_frame.png と同じ配色）
+   コーラル #EF8F86 / 影 #D9706A / クリーム #FFFAF2 / 文字 #4A3B36 */
+
+/* 選択肢ボタン：[glink color="aruka_choice"] で適用 */
+.glink_button.aruka_choice {
+  box-sizing: border-box !important;   /* width に枠線・余白を含める＝x指定どおり中央に並ぶ */
+  padding: 12px 24px !important;
+  background: rgba(255, 250, 242, 0.96) !important;
+  color: #4A3B36 !important;
+  border: 3px solid #EF8F86 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 5px 0 rgba(217, 112, 106, 0.55) !important;
+  text-align: center !important;
+  font-family: "ArukaMaru", sans-serif !important;
+  font-weight: bold !important;
+  text-shadow: none !important;
+  letter-spacing: 0.05em;
+  transition: transform 0.12s, background 0.12s, color 0.12s;
+}
+.glink_button.aruka_choice:hover {
+  background: #EF8F86 !important;
+  color: #FFFFFF !important;
+  transform: translateY(-2px);
+}
+.glink_button.aruka_choice:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 rgba(217, 112, 106, 0.55) !important;
+}
+
+/* =====================================================================
+   システム画面（メニュー／セーブ／ロード／バックログ）
+   data/others/aruka_*.html を [sysview] で差し替えて使う
+   ===================================================================== */
+.aruka_sys {
+  position: absolute; left: 0; top: 0; width: 1280px; height: 720px;
+  font-family: "ArukaMaru", sans-serif !important;
+  font-weight: normal; font-size: 22px; color: #4A3B36;
+}
+.aruka_sys * { font-family: "ArukaMaru", sans-serif !important; }
+.aruka_sys_bg { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: -1; }
+
+/* 見出し・閉じるボタン（セーブ／ロード／ログ共通） */
+.aruka_sys_title {
+  position: absolute; left: 130px; top: 67px; line-height: 52px;
+  font-size: 44px; font-weight: bold; color: #D9706A; letter-spacing: 0.08em;
+}
+.aruka_sys_sub { position: absolute; left: 296px; top: 69px; line-height: 52px; font-size: 22px; color: #4A3B36; }
+.aruka_sys_close {
+  position: absolute; left: 1098px; top: 67px; width: 52px; height: 52px; box-sizing: border-box;
+  border-radius: 50%; border: 3px solid #EF8F86; background: #FFFAF2; color: #EF8F86;
+  font-size: 30px; font-weight: bold; line-height: 44px; text-align: center; cursor: pointer;
+  box-shadow: 0 4px 0 rgba(217, 112, 106, 0.55); transition: transform 0.12s, background 0.12s, color 0.12s;
+}
+.aruka_sys_close:hover { background: #EF8F86; color: #FFFFFF; transform: translateY(-2px); }
+
+/* メニューのボタン（選択肢ボタンと同じ見た目） */
+.aruka_menu_title {
+  position: absolute; left: 0; top: 98px; width: 1280px; text-align: center;
+  font-size: 40px; font-weight: bold; color: #D9706A; letter-spacing: 0.08em;
+}
+.aruka_sys_btn {
+  position: absolute; left: 460px; width: 360px; box-sizing: border-box; padding: 12px 0;
+  background: rgba(255, 250, 242, 0.96); color: #4A3B36; border: 3px solid #EF8F86; border-radius: 999px;
+  box-shadow: 0 5px 0 rgba(217, 112, 106, 0.55); text-align: center; font-size: 24px; font-weight: bold;
+  letter-spacing: 0.05em; cursor: pointer; transition: transform 0.12s, background 0.12s, color 0.12s;
+}
+.aruka_sys_btn:hover { background: #EF8F86; color: #FFFFFF; transform: translateY(-2px); }
+
+/* セーブ／ロードの一覧（2列×5段＝10枠） */
+.aruka_sys .area_save_list {
+  position: absolute; left: 126px; top: 156px; width: 1028px; height: 446px; margin: 0; padding: 0;
+  overflow: hidden;   /* 1ページ10個がちょうど入る高さ。スクロールはさせない */
+}
+.aruka_sys .save_list {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 10px;
+  width: 100%; height: auto; margin: 0; padding: 4px 4px 8px; border-spacing: 0; list-style: none; box-sizing: border-box;
+}
+.aruka_sys .save_list_item {
+  display: flex; align-items: center; min-width: 0; width: auto; height: 78px; margin: 0; padding: 0 14px 0 6px;
+  background: #FFFFFF; border: 3px solid #EF8F86; border-radius: 18px; box-sizing: border-box;
+  box-shadow: 0 4px 0 rgba(217, 112, 106, 0.45); cursor: pointer; transition: transform 0.12s, background 0.12s;
+}
+.aruka_sys .save_list_item:hover { background: #FFEDEA; transform: translateY(-2px); }
+.aruka_sys .save_list_item.is_empty { background: rgba(255, 255, 255, 0.6); border-style: dashed; box-shadow: none; }
+.aruka_sys_load .save_list_item.is_empty { cursor: default; }
+.aruka_sys_load .save_list_item.is_empty:hover { background: rgba(255, 255, 255, 0.6); transform: none; }
+
+.aruka_sys .save_list_item_thumb {
+  display: flex; align-items: center; justify-content: center; flex: 0 0 112px; width: 112px; height: 63px;
+  margin: 0; padding: 0; border-radius: 10px; overflow: hidden; background: #FCE3DF; background-image: none; box-sizing: border-box;
+}
+.aruka_sys .save_list_item_thumb img { width: 112px; height: 63px; margin: 0; border-radius: 0; display: block; }
+.aruka_noimage { font-size: 13px; font-weight: bold; color: #EF8F86; letter-spacing: 0.1em; }
+
+.aruka_sys .save_list_item_area {
+  display: block; flex: 1 1 auto; min-width: 0; width: auto; height: auto; padding: 0 0 0 14px;
+  background: none; background-image: none; border: none; text-align: left;
+}
+.aruka_slot_no {
+  display: inline-block; padding: 1px 10px; margin-right: 8px; border-radius: 999px;
+  background: #EF8F86; color: #FFFFFF; font-size: 15px; font-weight: bold; vertical-align: middle;
+}
+.aruka_sys .save_list_item_date { display: inline-block; padding: 0; color: #D9706A; font-size: 16px; font-weight: bold; vertical-align: middle; }
+.aruka_sys .save_list_item_text {
+  display: block; height: auto; padding: 6px 0 0 0; color: #4A3B36; font-size: 17px; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* バックログ */
+.aruka_sys .log_body {
+  position: absolute; left: 130px; top: 160px; width: 1020px; height: 464px; margin: 0; padding: 24px 30px;
+  box-sizing: border-box; border: 3px solid #EF8F86; border-radius: 22px; background: #FFFFFF;
+  color: #4A3B36; font-size: 22px; line-height: 1.8em; text-align: left; overflow-y: auto;
+}
+
+/* スクロールバー（一覧・ログ共通） */
+.aruka_sys .area_save_list::-webkit-scrollbar, .aruka_sys .log_body::-webkit-scrollbar { width: 12px; }
+.aruka_sys .area_save_list::-webkit-scrollbar-thumb, .aruka_sys .log_body::-webkit-scrollbar-thumb { border-radius: 999px; background: #EF8F86; }
+.aruka_sys .area_save_list::-webkit-scrollbar-track, .aruka_sys .log_body::-webkit-scrollbar-track { border-radius: 999px; background: #FCE3DF; }
+
+/* ---- タイトル画面：ロゴがふわふわ浮く（aruka_title.ks の [image name="title_logo"]） ---- */
+@keyframes aruka_float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+.title_logo { animation: aruka_float 3.2s ease-in-out infinite; }
+
+/* ---- 救急車のサイレンの光が点滅（aruka.ks BAD END 04 の [image name="siren_light"]） ---- */
+@keyframes aruka_siren {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.25; }
+}
+.siren_light { animation: aruka_siren 0.9s ease-in-out infinite; pointer-events: none; }
+
+/* ---- キャラ演出（aruka.ks の [chara_fx]） ---- */
+.fx_jump  { animation: fx_jump 0.9s ease-out; }
+@keyframes fx_jump {
+  0%   { transform: translateY(0); }
+  15%  { transform: translateY(-60px); }
+  30%  { transform: translateY(0); }
+  45%  { transform: translateY(-34px); }
+  60%  { transform: translateY(0); }
+  100% { transform: translateY(0); }
+}
+.fx_shake { animation: fx_shake 0.08s linear infinite; }
+@keyframes fx_shake {
+  0%, 100% { transform: translateX(-4px); }
+  50%      { transform: translateX(4px); }
+}
+.fx_glow  { animation: fx_glow 1s ease-in-out infinite; }
+@keyframes fx_glow {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 214, 90, 0.6)); }
+  50%      { filter: drop-shadow(0 0 28px rgba(255, 214, 90, 1)); }
+}
+.fx_star {
+  position: absolute; z-index: 10; pointer-events: none; background: #FFD75A;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  opacity: 0; animation: fx_twinkle 1.3s ease-out forwards;
+}
+@keyframes fx_twinkle {
+  0%   { transform: scale(0) rotate(0deg); opacity: 0; }
+  30%  { transform: scale(1.2) rotate(40deg); opacity: 1; }
+  100% { transform: translateY(-30px) scale(0.6) rotate(120deg); opacity: 0; }
+}
+.fx_flash {
+  position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 99999;
+  background: #FFFFFF; pointer-events: none; animation: fx_flash 0.8s ease-in-out forwards;
+}
+@keyframes fx_flash {
+  0% { opacity: 0; } 35% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; }
+}
+
+/* 煙モクモク（[chara_fx fx="smoke"]） */
+.fx_smoke {
+  position: absolute; z-index: 50; pointer-events: none; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle at 40% 35%, #FFFFFF 0%, #F6F1EC 45%, #DDD3CC 100%);
+  animation: fx_smoke 1.9s ease-out both;
+}
+@keyframes fx_smoke {
+  0%   { transform: translateY(20px) scale(0.3); opacity: 0; }
+  15%  { transform: translateY(0) scale(1); opacity: 0.97; }
+  50%  { transform: translateY(-25px) scale(1.2); opacity: 0.92; }
+  100% { transform: translateY(-110px) scale(1.7); opacity: 0; }
+}
+
+/* ---- SAN値ゲージ（左上）と狂気のもや（aruka_macro.ks） ---- */
+.aruka_san {
+  position: absolute; left: 18px; top: 16px; width: 290px; height: 46px; box-sizing: border-box; z-index: 9000;
+  display: flex; align-items: center; padding: 0 14px; pointer-events: none;
+  background: rgba(255, 250, 242, 0.96); border: 3px solid #EF8F86; border-radius: 999px;
+  box-shadow: 0 4px 0 rgba(217, 112, 106, 0.55); font-family: "ArukaMaru", sans-serif; color: #4A3B36;
+}
+.aruka_san_label { font-size: 17px; font-weight: bold; color: #D9706A; }
+.aruka_san_bar { flex: 1; height: 14px; margin: 0 9px; border-radius: 999px; overflow: hidden; background: #FCE3DF; }
+.aruka_san_bar i { display: block; height: 100%; border-radius: 999px; background: #EF8F86; transition: width 0.6s; }
+.aruka_san b { font-size: 21px; min-width: 26px; text-align: right; }
+.aruka_san em { font-style: normal; font-size: 14px; font-weight: bold; margin-left: 8px; white-space: nowrap; }
+.aruka_san.mad { border-color: #8E6DC0; box-shadow: 0 4px 0 rgba(100, 70, 150, 0.55); }
+.aruka_san.mad .aruka_san_label, .aruka_san.mad em { color: #7B5EA7; }
+.aruka_san.mad .aruka_san_bar { background: #E6DCF3; }
+.aruka_san.mad .aruka_san_bar i { background: #8E6DC0; }
+.aruka_mist {
+  position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 8999; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(90, 50, 140, 0) 45%, rgba(90, 50, 140, 0.5) 100%);
+  animation: aruka_mist 3.5s ease-in-out infinite;
+}
+.aruka_mist.deep { background: radial-gradient(ellipse at center, rgba(70, 30, 120, 0.04) 40%, rgba(60, 20, 110, 0.62) 100%); }
+@keyframes aruka_mist { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+/* 狂気のときだけ見える選択肢 */
+.glink_button.aruka_mad {
+  box-sizing: border-box !important; padding: 12px 24px !important; border: 3px solid #8E6DC0 !important; border-radius: 999px !important;
+  font-family: "ArukaMaru", sans-serif !important; font-weight: bold !important; text-align: center !important; text-shadow: none !important;
+  background: #3E2C5A !important; color: #E6D8FF !important; box-shadow: 0 5px 0 rgba(60, 35, 100, 0.7) !important; }
+.glink_button.aruka_mad:hover { background: #8E6DC0 !important; color: #FFFFFF !important; }
+
+/* セーブ／ロード画面の「消す」ボタン */
+.aruka_del {
+  flex: 0 0 auto; margin-left: 8px; padding: 5px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  background: #FFFFFF; border: 2px solid #C9BDB6; color: #8A7468; font-size: 14px; font-weight: bold;
+}
+.aruka_del:hover { border-color: #D65454; color: #D65454; }
+.aruka_del.sure { background: #D65454; border-color: #D65454; color: #FFFFFF; }
+
+/* ---- タイトル：真のおつかいボタンとエンディング一覧 ---- */
+.glink_button.aruka_true {
+  box-sizing: border-box !important; padding: 12px 24px !important; border: 3px solid #FFFFFF !important; border-radius: 999px !important;
+  font-family: "ArukaMaru", sans-serif !important; font-weight: bold !important; text-align: center !important; text-shadow: none !important; letter-spacing: 0.05em;
+  background: #E9A62F !important; color: #FFFFFF !important; box-shadow: 0 5px 0 rgba(180, 120, 20, 0.6) !important; transition: transform 0.12s;
+}
+.glink_button.aruka_true:hover { background: #F2B94F !important; transform: translateY(-2px); }
+.aruka_sys_list { z-index: 1000000; }
+.aruka_sys_list .aruka_sys_sub { left: 344px; }
+.aruka_sys_backlog .aruka_sys_sub { left: 262px; }
+.aruka_ends { position: absolute; left: 130px; top: 160px; width: 1020px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 10px; row-gap: 7px; }
+.aruka_end {
+  display: flex; align-items: center; height: 52px; box-sizing: border-box; padding: 0 9px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.6); border: 3px dashed #EFB9B3; color: #4A3B36;
+}
+.aruka_end.got { background: #FFFFFF; border: 3px solid #EF8F86; box-shadow: 0 3px 0 rgba(217, 112, 106, 0.45); }
+.aruka_end_text { flex: 1; min-width: 0; line-height: 1.15; }
+.aruka_end_text small { display: block; font-size: 13px; font-weight: bold; color: #D9706A; }
+.aruka_end_text b { font-size: 18px; white-space: nowrap; } .aruka_end:not(.got) .aruka_end_text b { color: #B9A8A0; }
+.aruka_end_text i { display: block; font-style: normal; font-size: 13.5px; line-height: 1.3; }
+.aruka_hint { padding: 4px 11px; border-radius: 999px; cursor: pointer; background: #FFFAF2; border: 2px solid #EF8F86; color: #D9706A; font-size: 15px; font-weight: bold; }
+.aruka_hint:hover { background: #EF8F86; color: #FFFFFF; }
+
+/* ---- 猫の集会：画面を埋め尽くす猫（[neko_party]） ---- */
+.aruka_cats {
+  position: absolute; width: 260px; height: auto; pointer-events: none; transform-origin: 50% 80%;
+  animation: aruka_cat_in 0.45s ease-out both, aruka_cat_sway 1.6s ease-in-out infinite;
+}
+@keyframes aruka_cat_in { 0% { opacity: 0; transform: translateY(160px) scale(0.5); } 70% { opacity: 1; transform: translateY(-18px) scale(1.06); } 100% { opacity: 1; transform: none; } }
+@keyframes aruka_cat_sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-7px); } }
+
+/* ---- 金のサイコロ ---- */
+.gold_die { animation: aruka_gold_fall 1.1s cubic-bezier(0.3, 0, 0.6, 1) both, aruka_gold_shine 1.6s ease-in-out 1.1s infinite; }
+@keyframes aruka_gold_fall {
+  0% { transform: translateY(-420px) rotate(-320deg); } 55% { transform: translateY(0) rotate(0deg); }
+  72% { transform: translateY(-70px) rotate(18deg); } 88% { transform: translateY(0) rotate(0deg); } 94% { transform: translateY(-14px); } 100% { transform: none; }
+}
+@keyframes aruka_gold_shine { 0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 205, 70, 0.7)); } 50% { filter: drop-shadow(0 0 30px rgba(255, 205, 70, 1)); } }
+.aruka_gold { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 1000000; font-family: "ArukaMaru", sans-serif; color: #4A3B36; }
+.aruka_gold_card {
+  position: absolute; left: 340px; top: 78px; width: 600px; height: 352px; box-sizing: border-box; padding: 24px 28px 28px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  background: #FFFAF2; border: 4px solid #E9A62F; border-radius: 30px; box-shadow: 0 8px 0 rgba(180, 120, 20, 0.55), 0 0 40px rgba(255, 205, 70, 0.7);
+}
+.aruka_gold h3 { margin: 0; line-height: 1.2; font-size: 26px; color: #C98A12; }
+.aruka_gold_row { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.aruka_gold_tell { line-height: 1.2; font-size: 20px; font-weight: bold; color: #C98A12; }
+.aruka_gold_row b { width: 140px; font-size: 84px; line-height: 84px; }
+.aruka_gold_row span { box-sizing: border-box; width: 56px; padding: 9px 0; border-radius: 999px; border: 3px solid #E9A62F; background: #FFFFFF; font-size: 19px; font-weight: bold; cursor: pointer; user-select: none; }
+.aruka_gold_row span:hover { background: #FFF0C9; }
+.aruka_gold input { width: 440px; margin: 0; accent-color: #E9A62F; cursor: pointer; }
+.aruka_gold_row em { font-style: normal; font-size: 22px; font-weight: bold; padding: 11px 34px; border-radius: 999px; cursor: pointer; border: 3px solid #E9A62F; }
+.aruka_gold_row .go { background: #E9A62F; color: #FFFFFF; } .aruka_gold_row .go:hover { background: #F2B94F; }
+.aruka_gold_row .no { background: #FFFFFF; border-color: #C9BDB6; color: #8A7468; }
+.aruka_ramune {
+  position: absolute; width: 46px; height: 46px; border-radius: 50%; pointer-events: none; box-sizing: border-box;
+  border: 3px solid rgba(255, 255, 255, 0.95); box-shadow: inset 0 0 0 5px rgba(255, 255, 255, 0.35), 0 3px 0 rgba(150, 110, 90, 0.35);
+  animation: aruka_ramune 0.7s ease-in both;
+}
+@keyframes aruka_ramune { 0% { transform: translateY(-460px); opacity: 1; } 75% { transform: translateY(0); } 88% { transform: translateY(-22px); } 100% { transform: none; opacity: 1; } }
+
+/* ---- SAN値90以上（覚醒） ---- */
+.aruka_san.wake { border-color: #E9A62F; box-shadow: 0 4px 0 rgba(180, 120, 20, 0.55), 0 0 18px rgba(255, 205, 70, 0.9); }
+.aruka_san.wake .aruka_san_label, .aruka_san.wake em { color: #C98A12; }
+.aruka_san.wake .aruka_san_bar { background: #FBEBC4; } .aruka_san.wake .aruka_san_bar i { background: #E9A62F; }
+.aruka_end .aruka_slot_no { padding: 1px 8px; font-size: 13px; }
+
+/* ---- SAN値999：画面を突き抜ける長いゲージ（右へ抜けて、左からまた出てくる3段） ---- */
+.aruka_over { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: hidden; z-index: 9000; pointer-events: none; font-family: "ArukaMaru", sans-serif; }
+.aruka_over div {
+  position: absolute; height: 40px; box-sizing: border-box; overflow: hidden; border: 4px solid #FFFFFF; border-radius: 999px;
+  box-shadow: 0 0 0 3px #E9A62F, 0 5px 14px rgba(180, 120, 20, 0.6);
+  background: linear-gradient(90deg, #FF9A8F, #FFD25E, #9BE09A, #7EC9F5, #C6A2F0, #FF9A8F) 0 0 / 640px 100%;
+  animation: aruka_over_grow 1s linear both, aruka_over_flow 1.6s linear infinite;
+}
+.aruka_over .r1 { left: 18px; top: 14px; --w: 1330px; }
+.aruka_over .r2 { left: -60px; top: 64px; --w: 1410px; animation-delay: 1s, 0s; }
+.aruka_over .r3 { left: -60px; top: 114px; --w: 1290px; animation-delay: 2s, 0s; text-align: right; padding-right: 20px; white-space: nowrap; line-height: 31px; color: #FFFFFF; text-shadow: 0 0 5px #B07818, 0 0 5px #B07818, 0 2px 2px #B07818; }
+.aruka_over u { text-decoration: none; margin-left: 16px; font-size: 20px; font-weight: bold; line-height: 31px; color: #FFFFFF; text-shadow: 0 0 5px #B07818, 0 0 5px #B07818; }
+.aruka_over b { font-size: 30px; } .aruka_over em { font-style: normal; font-size: 19px; font-weight: bold; margin-left: 12px; }
+@keyframes aruka_over_grow { 0% { width: 0; opacity: 0; } 3% { opacity: 1; } 100% { width: var(--w); opacity: 1; } }
+@keyframes aruka_over_flow { 0% { background-position: 0 0; } 100% { background-position: 640px 0; } }
+.gold_die { z-index: 2; }
+.aruka_end_text i { text-wrap: balance; }
+/* ---- セーブ／ロード画面のページ切替（1〜10／11〜20） ---- */
+.aruka_pages { position: absolute; left: 340px; top: 608px; width: 600px; display: flex; border-radius: 999px; border: 3px solid #EF8F86; box-sizing: border-box; background: #FFFFFF; overflow: hidden; }
+.aruka_pages span { flex: 1; padding: 8px 0; text-align: center; color: #D9706A; font-size: 19px; font-weight: bold; cursor: pointer; transition: background 0.12s; }
+.aruka_pages span:hover { background: #FFEDEA; }
+.aruka_pages span.on { background: #EF8F86; color: #FFFFFF; cursor: default; }
+
+/* ---- エンディング一覧の解説 ---- */
+.aruka_end.got { cursor: pointer; transition: transform 0.12s, background 0.12s; }
+.aruka_end.got:hover { background: #FFEDEA; transform: translateY(-2px); }
+.aruka_detail { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; background: rgba(74, 59, 54, 0.5); z-index: 5; }
+.aruka_detail_card {
+  position: absolute; left: 230px; top: 110px; width: 820px; height: 500px; box-sizing: border-box; padding: 36px;
+  background: #FFFAF2; border: 4px solid #EF8F86; border-radius: 32px; box-shadow: 0 8px 0 rgba(217, 112, 106, 0.6);
+}
+.aruka_detail .pic { position: absolute; left: 36px; top: 36px; width: 320px; height: 180px; border-radius: 18px; border: 3px solid #EF8F86; box-sizing: border-box; background-size: cover; background-position: center; }
+.aruka_detail .body { position: absolute; left: 384px; top: 36px; width: 396px; height: 180px; }
+.aruka_detail small { display: block; font-size: 16px; font-weight: bold; color: #D9706A; }
+.aruka_detail h3 { margin: 2px 60px 12px 0; font-size: 28px; line-height: 1.25; }
+.aruka_detail p { margin: 0; font-size: 19px; line-height: 1.6; }
+.aruka_detail .talk { position: absolute; left: 36px; right: 36px; top: 246px; height: 210px; display: flex; flex-direction: column; justify-content: space-between; }
+.aruka_detail .line { display: flex; align-items: center; height: 97px; box-sizing: border-box; padding: 0 24px; border-radius: 22px; background: #FCE3DF; }
+.aruka_detail .line.papa { background: #E3E8F5; }
+.aruka_detail .line em { flex: 0 0 112px; box-sizing: border-box; margin-right: 20px; padding: 5px 0; text-align: center; border-radius: 999px; font-style: normal; font-size: 18px; font-weight: bold; background: #EF8F86; color: #FFFFFF; }
+.aruka_detail .line.papa em { background: #7186BD; }
+.aruka_detail .line span { font-size: 22px; line-height: 1.4; }
+.aruka_detail .aruka_sys_close { left: auto; right: 22px; top: 22px; z-index: 2; }
+/* メニュー：6ボタンに合わせて高さを詰める。一覧はメニューから開いても左寄せ */
+.aruka_sys_menu .block_menu .aruka_sys_btn { padding: 7px 0; }
+.aruka_sys_list { text-align: left; }
+/* 一覧の右上（×の左）に置く「記録をリセット」 */
+.aruka_reset { position: absolute; left: 830px; top: 72px; width: 250px; height: 42px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 999px; border: 3px solid #C9BDB6; background: #FFFFFF; color: #8A7468; font-size: 16px; font-weight: bold; cursor: pointer; }
+.aruka_reset:hover { border-color: #D65454; color: #D65454; }
+.aruka_reset.sure { background: #D65454; border-color: #D65454; color: #FFFFFF; }
+/* ---- システム画面の余白の基準 ----
+   左右の端 x=130 / 1150、見出しの中心 y=93、点線 y=138、中身の上端 y=160 */
+
+/* ---- スマホを縦向きで持っているときだけ、下の黒い部分に案内を出す ---- */
+@media (orientation: portrait) and (pointer: coarse) {
+  body::after {
+    content: "スマホを横向きにすると、大きな画面で遊べます";
+    position: fixed; left: 0; right: 0; bottom: 14%; padding: 0 16px;
+    text-align: center; font: bold 15px/1.6 ArukaMaru, sans-serif; color: #FFE9DC; pointer-events: none;
+  }
+}
