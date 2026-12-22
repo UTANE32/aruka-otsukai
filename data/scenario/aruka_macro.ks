@@ -170,7 +170,8 @@ SAN値：[emb exp="f.aruka_before"] → [emb exp="f.san"]（[emb exp="f.aruka_si
 [macro name="chara_fx"]
 [iscript]
 (function () {
-  var name = mp.name || "papa", fx = mp.fx || "jump"; if (window.aruka_se && fx != "clear" && fx != "glow") aruka_se("se_" + fx);
+  var name = mp.name || "papa", fx = mp.fx || "jump"; if (/^(ride|takeoff|loop)$/.test(fx)) { if (window.aruka_fly) aruka_fly(fx); return; }   // 猫にまたがって飛ぶ（data/others/aruka_fly.js）
+  if (window.aruka_se && fx != "clear" && fx != "glow") aruka_se("se_" + fx);
   var $c = $(".layer_fore").find("." + name + ".tyrano_chara").first();
   if (fx == "flash") {
     var $f = $('<div class="fx_flash"></div>'); $(".tyrano_base").append($f);
@@ -327,7 +328,7 @@ window.aruka_san_timer = setInterval(function () {
 ; ---- メニューの「エンディング一覧」用 ----
 [loadjs storage="aruka_endings.js"]
 ; ---- 効果音（中身は data/others/aruka_sound.js） ----
-[loadjs storage="aruka_smooth.js"][loadjs storage="aruka_sound.js"][loadjs storage="aruka_play.js"][loadjs storage="aruka_code.js"]
+[loadjs storage="aruka_smooth.js"][loadjs storage="aruka_sound.js"][loadjs storage="aruka_play.js"][loadjs storage="aruka_code.js"][loadjs storage="aruka_fly.js"]
 
 ; ---- 場面用のBGM（同じ曲が流れていれば何もしない）----
 [macro name="bgm_mad"]

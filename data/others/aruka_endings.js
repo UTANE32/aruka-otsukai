@@ -6,11 +6,13 @@ var last = { t: 0, x: 0, y: 0 };
 /* 連打よけ：すぐ前と同じ場所を続けて叩いたときは押したことにしない（＋−のボタンだけは連打できる） */
 function again(e, el) {
   var o = e.originalEvent || e, p = (o.changedTouches && o.changedTouches[0]) || o, now = Date.now(), x = p.clientX || 0, y = p.clientY || 0;
-  var near = Math.abs(x - last.x) + Math.abs(y - last.y) < 40, wait = $(el).is(".aruka_del, .aruka_reset") ? 600 : 280;
+  var near = Math.abs(x - last.x) + Math.abs(y - last.y) < 40, wait = $(el).is(".aruka_reset") ? 600 : $(el).is(".aruka_del") ? 350 : 280;
   if ($(el).is(".aruka_gold_row span")) wait = 0;
   if ($(el).is(".aruka_play span")) wait = 120;
-  if (near && now - last.t < wait) { if (wait > 300) last.t = now; return true; }
-  last = { t: now, x: x, y: y }; return false;
+  // 「消す」は、別の枠ならすぐ続けて押せる。同じ枠の「本当に？」だけは、勢いで押さないよう少し間をあける
+  if ($(el).is(".aruka_del") && last.el !== el) near = false;
+  if (near && now - last.t < wait) return true;
+  last = { t: now, x: x, y: y, el: el }; return false;
 }
 window.aruka_press = function ($b, fn) {
   return $b.on("touchstart", function (e) {

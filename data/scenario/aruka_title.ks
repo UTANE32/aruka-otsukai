@@ -32,7 +32,7 @@
 ; ---- 見た目の準備（本編と同じCSS・フォント・システム画面）----
 [loadcss file="./data/others/aruka_ui.css"]
 [loadjs storage="aruka_smooth.js"]
-[loadjs storage="aruka_endings.js"][loadjs storage="aruka_sound.js"][loadjs storage="aruka_code.js"]
+[loadjs storage="aruka_endings.js"][loadjs storage="aruka_sound.js"][loadjs storage="aruka_code.js"][loadjs storage="aruka_fly.js"]
 [sysview type="menu" storage="./data/others/aruka_menu.html"]
 [sysview type="save" storage="./data/others/aruka_save.html"]
 [sysview type="load" storage="./data/others/aruka_load.html"]
@@ -71,13 +71,14 @@
 [iscript]
 tf.aruka_true = false;
 var ends = sf.aruka_ends || {}, base = 0;
+if (ends["15"] && !ends["14"]) ends["14"] = 1;   // エンド15は後日談（ただいま）を最後まで見た先にあるので、14も見つけたことにする
 for (var i = 1; i <= 13; i++) if (ends[("0" + i).slice(-2)]) base++;
 tf.aruka_count = Object.keys(ends).length;
 tf.aruka_open = (base >= 13);
 [endscript]
 [ptext layer="1" name="title_count" x="0" y="678" width="1280" align="center" size="20" bold="bold" face="ArukaMaru" color="0xd9706a" text="&'見つけたエンド　' + tf.aruka_count + ' / 23' + (sf.aruka_gold ? '　　★金のダイス' : '')"]
 ; ---- 右下のバージョン表示。更新したら、下の text の数字を変える（小さな修正 1.1.1／機能の追加 1.2.0） ----
-[ptext layer="1" name="title_count" x="1040" y="680" width="222" align="right" size="18" bold="bold" face="ArukaMaru" color="0xb0766c" text="Ver. 1.2.3"]
+[ptext layer="1" name="title_count" x="1040" y="680" width="222" align="right" size="18" bold="bold" face="ArukaMaru" color="0xb0766c" text="Ver. 1.3.0"]
 
 *buttons
 [if exp="tf.aruka_open"]
@@ -97,7 +98,7 @@ tf.aruka_open = (base >= 13);
 
 *start
 [free layer="1" name="title_count"]
-[free layer="1" name="title_logo" time="300"]
+[free layer="1" name="title_logo"]
 [jump storage="aruka.ks" target="*start"]
 
 *list

@@ -1105,14 +1105,14 @@ SELECT 05：どのお薬を買う？[r]
 #猫
 「にゃ！？」[p]
 [chara_fx name="neko" fx="glow"]
-[chara_fx name="neko" fx="jump"]
-[chara_fx name="aruka" fx="jump" wait="700"]
+[chara_fx name="neko" fx="ride" wait="900"]
+[chara_fx name="neko" fx="takeoff" wait="950"]
 [bg storage="sky.jpg" time="700"]
 #
 覚醒したアルカちゃんを乗せて、猫は大空へ舞い上がりました！[p]
 #アルカ
 「見て見て！　町があんなに小さい！」[p]
-[chara_fx name="neko" fx="sparkle" wait="600"]
+[chara_fx name="neko" fx="loop" wait="1300"]
 #猫
 「にゃーーん！」[p]
 #

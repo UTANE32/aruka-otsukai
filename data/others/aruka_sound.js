@@ -94,7 +94,7 @@
   document.removeEventListener("click", window.aruka_sound_click, true);
   window.aruka_sound_click = function (e) {
     var $t = $(e.target); if (!$t.closest) return;
-    if ($t.closest(".glink_button").length && $(".end_ui").length && !left) { left = true; last.end = ""; hush(); }
+    if ($t.closest(".glink_button").length && $(".end_ui").length && !left && !($t.closest(".glink_button").text() == "タイトルへ" && !$t.closest(".glink_button")[0].aruka_yes)) { left = true; last.end = ""; hush(); }
     if ($t.closest(".aruka_sys_close, .menu_close").length) play("se_close");
     else if ($t.closest(".aruka_sysbtn").length) play("se_open");
     else if ($t.closest(".glink_button, .aruka_sys_btn, .save_display_area, .aruka_end.got, .aruka_reset, .aruka_gold span, .aruka_gold em, .aruka_play span, .aruka_code_go, .aruka_hint, .aruka_del, .aruka_pages span, .remodal-confirm, .remodal-cancel").length) play("se_select");

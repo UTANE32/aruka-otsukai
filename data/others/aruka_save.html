@@ -42,6 +42,11 @@
 	aruka_press($(".aruka_pages span"), function (e) { e.stopPropagation(); aruka_show_page(parseInt($(this).attr("data-page"))); });
 	aruka_show_page(window.aruka_page || 0);
 
+	// 枠を押したらセーブ。終わるまでこの画面のまま待つ（本体は先に画面を閉じてしまうので、置き換える）
+	aruka_press($(".aruka_sys_save .save_display_area").off("click tap touchstart touchend"), function () {
+		TYRANO.kag.menu.snap = null; TYRANO.kag.menu.doSave($(this).attr("data-num"));
+	});
+
 	// 「消す」ボタン：1回目で確認に変わり、もう1回押すとその枠のデータを消す（元に戻せない）
 	aruka_press($(".aruka_del"), function (e) {
 		e.stopPropagation();

@@ -60,7 +60,9 @@
   // ---- 4. タップで文章を最後まで出す ----
   var fast = false, guard = 0, stopDice = false;
   function finish() { if (!fast) return; fast = false; clearTimeout(guard); kag.stat.is_nowait = false; }
-  $.each(["p", "l", "s", "glink", "wait", "bg"], function (i, n) { var s0 = tags[n].start; tags[n].start = function () { finish(); if (n == "p" || n == "l") kag.stat.is_click_text = false; return s0.apply(this, arguments); }; });
+  $.each(["p", "l", "s", "glink", "wait", "bg"], function (i, n) { var s0 = tags[n].start; tags[n].start = function () { finish(); if (n == "p" || n == "l") kag.stat.is_click_text = false; var r = s0.apply(this, arguments);
+    if (n == "p" || n == "l") $(".img_next").attr("src", "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");   // 本体の水色のドットを透明に（ピンクの逆三角は aruka_ui.css）
+    return r; }; });
   // ダイスを止めるタップは、案内の文字が出ている途中でも1回で効くようにする
   var l0 = tags.l.start;
   tags.l.start = function () {
@@ -92,6 +94,7 @@
   var opening = 0;
   function busy() {   // メニューが開いている・開きかけ・セーブ中
     if ($(".layer_menu").css("display") != "none") { opening = 0; return true; }
+    if ($(".aruka_curtain.on").length) return true;
     return Date.now() - opening < 1200 || $(".aruka_saving").not(".done").length > 0;
   }
   // ずれたまま保存されたデータ（以前の版で、セーブ中に連打したときなど）を、ロードしたときに立て直す
@@ -121,13 +124,21 @@
   // （本体は画面を閉じてから裏で撮影するので、その間に進めると「台本の場所」と「画面」がずれたデータになり、ロードすると止まる）
   var save0 = kag.menu.doSave;
   kag.menu.doSave = function (num, cb) {
-    if ($(".aruka_saving").not(".done").length) return;
-    $(".aruka_saving").remove();
-    var $s = $('<div class="aruka_saving"><b>セーブ中…</b></div>').appendTo("body"), t = setTimeout(function () { $s.remove(); }, 8000);
+    if ($(".aruka_saving").length) return;
+    var $menu = $(".layer_menu"), $s = $('<div class="aruka_saving"><b>セーブ中…</b></div>').appendTo("body"), t = setTimeout(function () { end("セーブできませんでした", false); }, 8000), over = false;
     $s.on("touchstart touchend mousedown mouseup click", function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); });
+    // 終わったことを見せてから、表示とセーブ画面を同時に閉じる
+    function end(text, ok) {
+      if (over) return; over = true; clearTimeout(t); $menu.removeAttr("data-html2canvas-ignore"); $s.addClass("done").children().text(text);
+      setTimeout(function () { if (ok && $(".aruka_sys_save").length) $menu.hide().empty(); $s.remove(); }, ok ? 700 : 1600);
+    }
+    $menu.attr("data-html2canvas-ignore", "true");   // セーブ画面は開いたまま撮影するので、サムネイルには写らないようにする
     return save0.call(this, num, function () {
-      clearTimeout(t); $s.addClass("done").children().text("セーブしました！"); setTimeout(function () { $s.remove(); }, 900);
-      if (cb) cb.apply(this, arguments);
+      var d = kag.menu.getSaveData().data[num], $li = $(".aruka_sys_save .save_display_area[data-num='" + num + "']");
+      if (!d || !d.save_date) return end("セーブできませんでした", false);
+      $li.removeClass("is_empty").find(".save_list_item_thumb").empty().append($("<img>").attr("src", d.img_data));
+      $li.find(".save_list_item_date").text(d.save_date); $li.find(".save_list_item_text").text($("<div>").html(d.title).text());
+      end("セーブしました！", true); if (cb) cb.apply(this, arguments);
     });
   };
   // メニューの開け閉めを速くする（本体は 0.3 秒ずつ）。画面の部品も先に取っておく
@@ -137,10 +148,39 @@
   });
   $.each(["menu", "save", "load", "backlog"], function (i, n) { $.get("./data/others/aruka_" + n + ".html"); });
 
+  // ---- 幕：タイトル⇔本編の切り替え。前の画面の部品が一瞬残って見えないよう、いったん幕を閉じて、次の画面がそろってから開く ----
+  function curtain(go, title) {
+    var $c = $('<div class="aruka_curtain"></div>').appendTo(".tyrano_base"), t0 = Date.now(), went = 0;
+    $c.on("touchstart touchend mousedown mouseup click", function (e) { e.stopPropagation(); if (e.cancelable !== false) e.preventDefault(); });
+    void $c[0].offsetWidth; $c.addClass("on");
+    setTimeout(function () { went = Date.now(); go(); }, 260);
+    var timer = setInterval(function () {
+      var st = kag.stat, t = kag.ftag.array_tag && kag.ftag.array_tag[kag.ftag.current_order_index], n = t ? t.name : "", inTitle = st.current_scenario == "aruka_title.ks";
+      var ready = went && Date.now() - went > 80 && inTitle == title && ((n == "s" && $(".glink_button").length > 0) || (!title && (st.is_adding_text || n == "p" || n == "l")));
+      if (!ready && Date.now() - t0 < 5000) return;
+      clearInterval(timer); setTimeout(function () { $c.removeClass("on").addClass("off"); setTimeout(function () { $c.remove(); }, 380); }, 60);
+    }, 30);
+  }
+  var jump0 = tags.jump.start;
+  tags.jump.start = function (pm) {
+    var me = this, to = String(pm.target || ""), title = to == "*to_title" || to == "*title";
+    if (!(title || to == "*start" || (to == "*true" && kag.stat.current_scenario == "aruka_title.ks")) || !kag.tmp.ready_audio || $(".aruka_curtain").length) return jump0.apply(this, arguments);
+    curtain(function () { jump0.call(me, pm); }, title);
+  };
+
   // ---- 選択肢：押したらすぐ色を変え、ゲーム側の用意ができしだい1回だけ決定する ----
   // （本体は、選択肢が出そろう前に押すと何もせず捨ててしまう。スキップ直後に起きやすい）
   var down = null;
   function choose(g) {
+    // エンド画面の「タイトルへ」は、メニューと同じように確認してから戻る
+    if ($(g).text() == "タイトルへ" && $(".end_ui").length && !g.aruka_yes) {
+      $(g).removeClass("aruka_down"); if (busy()) return;
+      $.confirm("タイトルに戻りますか？<small>見つけたエンドは記録されています</small>", function () {
+        if (!g.isConnected) return;
+        g.aruka_yes = true; if (window.aruka_sound_click) window.aruka_sound_click({ target: g }); choose(g);
+      });
+      return;
+    }
     var till = Date.now() + 2000;
     (function go() {
       if (!g.isConnected) return;
@@ -163,7 +203,7 @@
   $.each(["touchstart", "touchend", "mousedown", "mouseup", "click"], function (i, t) { window.addEventListener(t, choice, { capture: true, passive: false }); });
 
   // ---- 確認の画面（タイトルに戻ります、など）の言葉と、タイトルへの戻り方 ----
-  $(".remodal-cancel").text("やめる"); $(".remodal-confirm").text("はい");
+  $(".remodal-cancel").text("いいえ"); $(".remodal-confirm").text("はい").insertBefore(".remodal-cancel");   // 左が「はい」、右が「いいえ」
   kag.backTitle = function () {
     $.confirm("タイトルに戻りますか？<small>セーブしていないところは消えます</small>", function () {
       kag.stat.f.aruka_rolling = false; kag.stat.is_skip = false; finish();
