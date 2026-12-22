@@ -56,7 +56,7 @@
 ; クリックした瞬間に出目を決めて、ピタッと止める
 [iscript]
 f.aruka_rolling = false;
-// 金のサイコロで選んだ出目（f.aruka_pick）があれば、必ずその目で止まる
+// 金のダイスで選んだ出目（f.aruka_pick）があれば、必ずその目で止まる
 f.aruka_dice = f.aruka_pick > 0 ? f.aruka_pick : Math.floor(Math.random() * 100) + 1;
 f.aruka_pick = 0;
 // ランク：1〜5はクリティカル（必ず成功）、96〜100はファンブル（必ず失敗）
@@ -225,22 +225,36 @@ SAN値：[emb exp="f.aruka_before"] → [emb exp="f.san"]（[emb exp="f.aruka_si
 [endscript]
 [wait time="2400"]
 [endmacro]
-; ---- 金のサイコロ：出目を選ぶ画面。ok=決めたときの行き先 cancel=やめたときの行き先（省略するとやめるボタンなし） ----
+; ---- 金のダイス：出目を選ぶ画面。ok=決めたときの行き先 cancel=やめたときの行き先（省略するとやめるボタンなし） ----
 [macro name="gold_picker"]
 [iscript]
 (function () {
   var ok = mp.ok, cancel = mp.cancel, n = 77;
   var $w = $('<div class="aruka_gold"><div class="aruka_gold_card"><h3>出目を選んでね</h3>'
     + '<div class="aruka_gold_row"><span data-to="1">1</span><span data-d="-10">−10</span><span data-d="-1">−1</span><b></b><span data-d="1">＋1</span><span data-d="10">＋10</span><span data-to="100">100</span></div>'
-    + '<div class="aruka_gold_tell"></div><input type="range" min="1" max="100"><div class="aruka_gold_row"><em class="go">この目で振る</em><em class="no">やめる</em></div></div></div>');
-  function set(v) { n = Math.max(1, Math.min(100, v)); $w.find("b").text(n); $w.find("input").val(n);
+    + '<div class="aruka_gold_tell"></div><div class="aruka_gold_bar"><i><u></u></i></div><div class="aruka_gold_row"><em class="go">この目で振る</em><em class="no">やめる</em></div></div></div>');
+  function set(v) { n = Math.max(1, Math.min(100, v)); $w.find("b").text(n); $w.find(".aruka_gold_bar u").css("width", (n - 1) / 99 * 100 + "%");
     var f = TYRANO.kag.stat.f, goal = Math.min(100, f.san + (f.aruka_bonus || 0));
     $w.find(".aruka_gold_tell").text(!cancel ? "どの目でも大成功！" : n <= 5 ? "→ クリティカル！" : n >= 96 ? "→ ファンブル……" : n <= goal ? "→ 成功" : "→ 失敗");
   }
-  function go(to) { $w.remove(); $(".aruka_sysbtn").show(); TYRANO.kag.ftag.startTag("jump", { target: to }); }
-  $w.on("click contextmenu mousedown touchstart keydown", function (e) { e.stopPropagation(); });
-  aruka_press($w.find("span"), function () { var to = $(this).attr("data-to"); set(to ? parseInt(to) : n + parseInt($(this).attr("data-d"))); });
-  $w.find("input").on("input change", function () { set(parseInt($(this).val())); });
+  function go(to) { stop(); $(document).off(".gold"); $w.remove(); $(".aruka_sysbtn").show(); TYRANO.kag.ftag.startTag("jump", { target: to }); }
+  // バーと＋−は、指が触れた瞬間に動かす。（本体は画面全体で指の動きを止めているので、ブラウザ標準のバーはスマホで動かない）
+  var timer = 0, drag = false, touched = 0;
+  function stop() { clearTimeout(timer); drag = false; }
+  function at(e) { var o = e.originalEvent || e, p = (o.touches && o.touches[0]) || (o.changedTouches && o.changedTouches[0]) || o, r = $w.find(".aruka_gold_bar i")[0].getBoundingClientRect(); set(Math.round(1 + (p.clientX - r.left) / r.width * 99)); }
+  function step(el) { var to = $(el).attr("data-to"); set(to ? parseInt(to) : n + parseInt($(el).attr("data-d"))); }
+  $w.on("contextmenu keydown click", function (e) { e.stopPropagation(); });
+  $w.on("touchstart mousedown", function (e) {
+    e.stopPropagation(); if (e.type == "touchstart") touched = Date.now(); else if (Date.now() - touched < 800 || e.which > 1) return;
+    var bar = $(e.target).closest(".aruka_gold_bar")[0], b = $(e.target).closest("span")[0]; if (!bar && !b) return;
+    if (e.cancelable !== false) e.preventDefault();
+    stop(); if (bar) { drag = true; at(e); return; }
+    if (window.aruka_sound_click) window.aruka_sound_click({ target: b }); step(b);
+    if ($(b).attr("data-d")) timer = setTimeout(function rep() { step(b); timer = setTimeout(rep, 90); }, 450);   // 押しっぱなしで続けて動く
+  });
+  $w.on("touchmove", function (e) { if (drag) at(e); });
+  $(document).off(".gold").on("mousemove.gold", function (e) { if (drag) at(e); }).on("mouseup.gold touchend.gold touchcancel.gold", stop);
+  $w.on("touchend touchcancel", stop);
   aruka_press($w.find(".go"), function () { TYRANO.kag.stat.f.aruka_pick = n; go(ok); });
   if (cancel) aruka_press($w.find(".no"), function () { go(cancel); }); else $w.find(".no").remove();
   $(".aruka_gold").remove(); $(".aruka_sysbtn").hide(); set(n); $(".tyrano_base").append($w);

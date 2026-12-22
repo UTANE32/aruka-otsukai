@@ -189,11 +189,11 @@ LAST DICE：おつかい判定[r]
 [playse storage="se_gold.ogg"]
 [wait time="1300"]
 [eval exp="sf.aruka_gold = true"]
-空から、金色に輝くサイコロが降ってきました！[p]
+空から、金色に輝くダイスが降ってきました！[p]
 #アルカ
 「わっ、なにこれ！　きれい……！」[p]
 #
-サイコロには、小さな文字でこう書かれています。[p]
+ダイスには、小さな文字でこう書かれています。[p]
 『好きな目が出せます』[p]
 #アルカ
 「……えっ、ズルじゃん」[p]
@@ -201,9 +201,9 @@ LAST DICE：おつかい判定[r]
 *gold
 [cm]
 [win_system]
-; カード（340,78 / 600x352）の中に 見出し・サイコロ・ボタン2つ を並べる
+; カード（340,78 / 600x352）の中に 見出し・ダイス・ボタン2つ を並べる
 [image layer="1" name="gold_card" folder="image" storage="ui/gold_card.png" left="330" top="68" zindex="0" time="250"]
-[ptext face="ArukaMaru" layer="1" name="gold_card" x="340" y="98" width="600" align="center" size="26" bold="bold" color="0xc98a12" text="金のサイコロを手に入れた！"]
+[ptext face="ArukaMaru" layer="1" name="gold_card" x="340" y="98" width="600" align="center" size="26" bold="bold" color="0xc98a12" text="金のダイスを手に入れた！"]
 #
 どうする？[r]
 [glink color="aruka_true" size="24" width="260" x="368" y="338" text="振ってみる" target="*cheat"]
@@ -218,10 +218,10 @@ LAST DICE：おつかい判定[r]
 #アルカ
 「……今日はもう、これで十分！」[p]
 #
-アルカちゃんは金のサイコロを、引き出しの奥にそっとしまいました。[p]
+アルカちゃんは金のダイスを、引き出しの奥にそっとしまいました。[p]
 [cm]
 [end_screen type="後日談 14" title="ただいま" color="0xe0a526"]
-[glink color="aruka_choice" size="24" width="360" x="260" y="455" text="サイコロを拾うところへ" target="*back_gold"]
+[glink color="aruka_choice" size="24" width="360" x="260" y="455" text="ダイスを拾うところへ" target="*back_gold"]
 [glink color="aruka_choice" size="24" width="360" x="660" y="455" text="タイトルへ" target="*to_title"]
 [s]
 
@@ -294,8 +294,8 @@ CHEAT DICE：なんでも判定[r]
 [cm]
 [bgm_sky]
 [end_screen type="CHEAT END 15" title="ぜんぶ思いのまま" color="0xe0a526"]
-[ptext face="ArukaMaru" layer="2" name="end_ui" x="0" y="420" width="1280" align="center" size="20" bold="bold" color="0xc98a12" text="本編のダイスで「金のサイコロ」が使えます。1や100を出すと……？"]
-[glink color="aruka_choice" size="24" width="360" x="260" y="475" text="サイコロを拾うところへ" target="*back_gold"]
+[ptext face="ArukaMaru" layer="2" name="end_ui" x="0" y="420" width="1280" align="center" size="20" bold="bold" color="0xc98a12" text="本編のダイスで「金のダイス」が使えます。1や100を出すと……？"]
+[glink color="aruka_choice" size="24" width="360" x="260" y="475" text="ダイスを拾うところへ" target="*back_gold"]
 [glink color="aruka_choice" size="24" width="360" x="660" y="475" text="タイトルへ" target="*to_title"]
 [s]
 

@@ -264,7 +264,7 @@
 @keyframes aruka_cat_in { 0% { opacity: 0; transform: translateY(160px) scale(0.5); } 70% { opacity: 1; transform: translateY(-18px) scale(1.06); } 100% { opacity: 1; transform: none; } }
 @keyframes aruka_cat_sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-7px); } }
 
-/* ---- 金のサイコロ ---- */
+/* ---- 金のダイス ---- */
 .gold_die { animation: aruka_gold_fall 1.1s cubic-bezier(0.3, 0, 0.6, 1) both, aruka_gold_shine 1.6s ease-in-out 1.1s infinite; }
 @keyframes aruka_gold_fall {
   0% { transform: translateY(-420px) rotate(-320deg); } 55% { transform: translateY(0) rotate(0deg); }
@@ -273,19 +273,26 @@
 @keyframes aruka_gold_shine { 0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 205, 70, 0.7)); } 50% { filter: drop-shadow(0 0 30px rgba(255, 205, 70, 1)); } }
 .aruka_gold { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 1000000; font-family: "ArukaMaru", sans-serif; color: #4A3B36; }
 .aruka_gold_card {
-  position: absolute; left: 340px; top: 78px; width: 600px; height: 352px; box-sizing: border-box; padding: 24px 28px 28px; text-align: center;
+  position: absolute; left: 310px; top: 22px; width: 660px; height: 392px; box-sizing: border-box; padding: 18px 24px 22px; text-align: center;
   display: flex; flex-direction: column; align-items: center; justify-content: space-between;
   background: #FFFAF2; border: 4px solid #E9A62F; border-radius: 30px; box-shadow: 0 8px 0 rgba(180, 120, 20, 0.55), 0 0 40px rgba(255, 205, 70, 0.7);
 }
 .aruka_gold h3 { margin: 0; line-height: 1.2; font-size: 26px; color: #C98A12; }
-.aruka_gold_row { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.aruka_gold_row { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.aruka_gold_row:last-child { gap: 28px; }
 .aruka_gold_tell { line-height: 1.2; font-size: 20px; font-weight: bold; color: #C98A12; }
-.aruka_gold_row b { width: 140px; font-size: 84px; line-height: 84px; }
-.aruka_gold_row span { box-sizing: border-box; width: 56px; padding: 9px 0; border-radius: 999px; border: 3px solid #E9A62F; background: #FFFFFF; font-size: 19px; font-weight: bold; cursor: pointer; user-select: none; }
+.aruka_gold_row b { width: 144px; font-size: 84px; line-height: 84px; }
+.aruka_gold_row span { box-sizing: border-box; position: relative; width: 70px; height: 62px; line-height: 56px; border-radius: 20px; border: 3px solid #E9A62F; background: #FFFFFF; font-size: 23px; font-weight: bold; cursor: pointer; user-select: none; }
 @media (hover: hover) { .aruka_gold_row span:hover { background: #FFF0C9; } }
-.aruka_gold input { width: 440px; margin: 0; accent-color: #E9A62F; cursor: pointer; }
-.aruka_gold_row em { font-style: normal; font-size: 22px; font-weight: bold; padding: 11px 34px; border-radius: 999px; cursor: pointer; border: 3px solid #E9A62F; }
-@media (hover: hover) { .aruka_gold_row .go { background: #E9A62F; color: #FFFFFF; } .aruka_gold_row .go:hover { background: #F2B94F; } }
+.aruka_gold_row span::after, .aruka_gold_row em::after { content: ""; position: absolute; left: -3px; right: -3px; top: -14px; bottom: -14px; }  /* 見た目より広く押せる */
+.aruka_gold_row span:active { background: #FFE3A0; }
+.aruka_gold_bar { width: 600px; height: 64px; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: none; }
+.aruka_gold_bar i { position: relative; width: 540px; height: 18px; border-radius: 999px; background: #F6E3BC; }
+.aruka_gold_bar u { position: relative; display: block; min-width: 0; height: 18px; border-radius: 999px; background: #E9A62F; }
+.aruka_gold_bar u::after { content: ""; position: absolute; right: -24px; top: -15px; width: 48px; height: 48px; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; border: 5px solid #E9A62F; box-shadow: 0 3px 0 rgba(180, 120, 20, 0.5); }
+.aruka_gold_row em { position: relative; font-style: normal; font-size: 24px; font-weight: bold; padding: 13px 42px; border-radius: 999px; cursor: pointer; border: 3px solid #E9A62F; }
+  .aruka_gold_row .go { background: #E9A62F; color: #FFFFFF; }
+@media (hover: hover) { .aruka_gold_row .go:hover { background: #F2B94F; } }
 .aruka_gold_row .no { background: #FFFFFF; border-color: #C9BDB6; color: #8A7468; }
 .aruka_ramune {
   position: absolute; width: 46px; height: 46px; border-radius: 50%; pointer-events: none; box-sizing: border-box;

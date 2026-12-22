@@ -18,7 +18,7 @@ window.aruka_press = function ($b, fn) {
     this.aruka_from = t ? [t.clientX, t.clientY] : null;
   }).on("touchend", function (e) {
     e.stopPropagation(); var t = e.originalEvent && e.originalEvent.changedTouches && e.originalEvent.changedTouches[0], a = this.aruka_from;
-    if (!t || !a || Math.abs(t.clientX - a[0]) + Math.abs(t.clientY - a[1]) > 24) return;   // 指がすべったときは押したことにしない
+    if (!t || !a || Math.abs(t.clientX - a[0]) + Math.abs(t.clientY - a[1]) > ($(this).is(".aruka_gold_row em") ? 60 : 24)) return;   // 指がすべったときは押したことにしない
     this.aruka_from = null; if (e.cancelable !== false) e.preventDefault();                  // このあとの（二重の）クリックを止める
     if (again(e, this)) return;
     if (window.aruka_sound_click) window.aruka_sound_click({ target: e.target });
@@ -112,7 +112,7 @@ $.each(list, function (i, e) {
   $w.find(".aruka_ends").append($c);
 });
 aruka_press($w.children(".aruka_sys_close"), function (ev) { ev.stopPropagation(); $w.remove(); if (onclose) onclose(); });
-// 記録のリセット：見つけたエンドと金のサイコロを消す（＝タイトルの「後日談」も消える）。セーブデータは消さない
+// 記録のリセット：見つけたエンドと金のダイスを消す（＝タイトルの「後日談」も消える）。セーブデータは消さない
 aruka_press($('<div class="aruka_reset">記録をリセット</div>').appendTo($w), function (ev) {
   ev.stopPropagation();
   var $b = $(this);

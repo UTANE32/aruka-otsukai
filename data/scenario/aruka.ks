@@ -119,7 +119,7 @@ DICE ROLL 01：やる気判定[r]
 1〜5：クリティカル　／　96〜100：ファンブル[r]
 [glink color="aruka_choice" size="24" width="520" x="380" y="230" text="ダイスを振る（1D100）" target="*roll01"]
 [if exp="sf.aruka_gold"]
-[glink color="aruka_true" size="24" width="520" x="380" y="306" text="金のサイコロを使う" target="*gold_pick" exp="f.aruka_gold_no='01'"]
+[glink color="aruka_true" size="24" width="520" x="380" y="306" text="金のダイスを使う" target="*gold_pick" exp="f.aruka_gold_no='01'"]
 [endif]
 [s]
 
@@ -239,7 +239,7 @@ DICE ROLL 02：回避判定[r]
 1〜5：クリティカル　／　96〜100：ファンブル[r]
 [glink color="aruka_choice" size="24" width="520" x="380" y="230" text="ダイスを振る（1D100）" target="*roll02"]
 [if exp="sf.aruka_gold"]
-[glink color="aruka_true" size="24" width="520" x="380" y="306" text="金のサイコロを使う" target="*gold_pick" exp="f.aruka_gold_no='02'"]
+[glink color="aruka_true" size="24" width="520" x="380" y="306" text="金のダイスを使う" target="*gold_pick" exp="f.aruka_gold_no='02'"]
 [endif]
 [s]
 
@@ -381,7 +381,7 @@ DICE ROLL 03：精神力判定[r]
 1〜5：クリティカル　／　96〜100：ファンブル[r]
 [glink color="aruka_choice" size="24" width="520" x="380" y="230" text="ダイスを振る（1D100）" target="*roll03"]
 [if exp="sf.aruka_gold"]
-[glink color="aruka_true" size="24" width="520" x="380" y="306" text="金のサイコロを使う" target="*gold_pick" exp="f.aruka_gold_no='03'"]
+[glink color="aruka_true" size="24" width="520" x="380" y="306" text="金のダイスを使う" target="*gold_pick" exp="f.aruka_gold_no='03'"]
 [endif]
 [s]
 
@@ -528,7 +528,7 @@ DICE ROLL 04：SANチェック[r]
 1〜5：クリティカル　／　96〜100：ファンブル[r]
 [glink color="aruka_choice" size="24" width="520" x="380" y="230" text="ダイスを振る（1D100）" target="*roll04"]
 [if exp="sf.aruka_gold"]
-[glink color="aruka_true" size="24" width="520" x="380" y="306" text="金のサイコロを使う" target="*gold_pick" exp="f.aruka_gold_no='04'"]
+[glink color="aruka_true" size="24" width="520" x="380" y="306" text="金のダイスを使う" target="*gold_pick" exp="f.aruka_gold_no='04'"]
 [endif]
 [s]
 
@@ -1190,11 +1190,11 @@ SELECT 05：どのお薬を買う？[r]
 [s]
 
 *gold_pick
-; ---- 金のサイコロ：出目を選んでから、いつもの判定へ ----
+; ---- 金のダイス：出目を選んでから、いつもの判定へ ----
 [cm]
 [win_system]
 #
-金のサイコロ：好きな出目を選ぼう！[r]
+金のダイス：好きな出目を選ぼう！[r]
 [gold_picker ok="&'*roll' + f.aruka_gold_no" cancel="&'*dice' + f.aruka_gold_no"]
 [s]
 
