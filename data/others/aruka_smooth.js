@@ -58,21 +58,169 @@
   cap("chara_show", 280, pace); cap("chara_hide", 240, pace);
 
   // ---- 4. タップで文章を最後まで出す ----
-  var fast = false, guard = 0;
+  var fast = false, guard = 0, stopDice = false;
   function finish() { if (!fast) return; fast = false; clearTimeout(guard); kag.stat.is_nowait = false; }
-  $.each(["p", "l", "s", "glink", "wait", "bg"], function (i, n) { var s0 = tags[n].start; tags[n].start = function () { finish(); return s0.apply(this, arguments); }; });
-  document.addEventListener("click", function (e) {
-    var st = kag.stat, el = e.target;
-    if (!e.isTrusted || !el || !el.classList || !el.classList.contains("layer_event_click")) return;
-    if (!kag.tmp.ready_audio || st.is_hide_message || st.is_skip === true) return;
-    var t = kag.ftag.array_tag && kag.ftag.array_tag[kag.ftag.current_order_index], n = t ? t.name : "";
-    if ((n == "p" || n == "l") && !st.is_adding_text) return;          // ふつうのタップ待ち：そのまま次へ
-    e.stopPropagation(); e.preventDefault();                            // まだ文章の途中：次へは進めない
-    if (fast || !(st.is_adding_text || n == "text" || n == "r" || n == "emb")) return;
-    fast = true; st.is_nowait = true; st.is_click_text = true; guard = setTimeout(finish, 2000);
-  }, true);
-  // 本体は 0.35 秒以内の2回目のタップを捨てる（拡大防止のため）。拡大は CSS の touch-action で防ぎ、タップは受け付ける
+  $.each(["p", "l", "s", "glink", "wait", "bg"], function (i, n) { var s0 = tags[n].start; tags[n].start = function () { finish(); if (n == "p" || n == "l") kag.stat.is_click_text = false; return s0.apply(this, arguments); }; });
+  // ダイスを止めるタップは、案内の文字が出ている途中でも1回で効くようにする
+  var l0 = tags.l.start;
+  tags.l.start = function () {
+    var r = l0.apply(this, arguments);
+    if (stopDice) { stopDice = false; if (kag.stat.f.aruka_rolling === true) setTimeout(function () { if (kag.stat.f.aruka_rolling === true && !busy()) $(".layer_event_click").trigger("click"); }, 0); }
+    return r;
+  };
+  // ---- 5. 連打に強くする ----
+  // 叩き続けている途中に出てきた選択肢は、いったん手を止める（0.35秒）まで押せない。勢いで押してしまうのを防ぐ
+  var born = 0, chain = 0, lastTap = { t: 0, x: 0, y: 0 }, chosen = 0;
+  var g0 = tags.glink.start;
+  tags.glink.start = function () { born = Date.now(); return g0.apply(this, arguments); };
+  function press(e) {
+    if (e.isTrusted === false) return;
+    var p = (e.changedTouches && e.changedTouches[0]) || e, now = Date.now(), el = e.target, g = el && el.closest && el.closest(".glink_button");
+    if (now - lastTap.t > 350 || Math.abs(p.clientX - lastTap.x) + Math.abs(p.clientY - lastTap.y) > 90) chain = now;
+    lastTap = { t: now, x: p.clientX, y: p.clientY };
+    if (g && (chain < born || now - chosen < 350)) { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); block = true; return; }
+    block = false; if (g) chosen = now;
+  }
+  var block = false;
+  window.addEventListener("touchstart", press, { capture: true, passive: false });
+  window.addEventListener("mousedown", press, true);
+  $.each(["touchend", "mouseup", "click"], function (i, t) {
+    window.addEventListener(t, function (e) {
+      if (block && e.isTrusted && e.target.closest && e.target.closest(".glink_button")) { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); }
+    }, { capture: true, passive: false });
+  });
+  var opening = 0;
+  function busy() {   // メニューが開いている・開きかけ・セーブ中
+    if ($(".layer_menu").css("display") != "none") { opening = 0; return true; }
+    return Date.now() - opening < 1200 || $(".aruka_saving").not(".done").length > 0;
+  }
+  // ずれたまま保存されたデータ（以前の版で、セーブ中に連打したときなど）を、ロードしたときに立て直す
+  var load1 = kag.menu.loadGameData;
+  kag.menu.loadGameData = function (d, o) {
+    opening = 0; finish(); stopDice = false;
+    if (d && d.stat && d.stat.is_wait) { d.stat.is_wait = false; d.stat.is_strong_stop = false; o = $.extend({}, o, { auto_next: "yes" }); }
+    if (d && d.stat) { d.stat.is_click_text = false; d.stat.is_adding_text = false; d.stat.is_nowait = false; }
+    var atChoice = d && d.stat && d.stat.is_strong_stop === true, r = load1.call(this, d, o);
+    setTimeout(function () {
+      var st = kag.stat;
+      if (atChoice && st.is_strong_stop && !st.is_wait && st.current_scenario == "aruka.ks" && st.f.cp_label && !$(".glink_button, .aruka_gold, .end_ui").length)
+        { st.f.aruka_rolling = false; $(".dice_ui").remove(); kag.ftag.startTag("jump", { storage: "aruka.ks", target: "*retry" }); }
+    }, 1500);
+    return r;
+  };
+  // メニュー・セーブ・ロード・ログは、開いている最中にもう一度開かない
+  $.each(["showMenu", "displaySave", "displayLoad", "displayLog"], function (i, n) {
+    var f0 = kag.menu[n], opened = 0;
+    kag.menu[n] = function () { if (Date.now() - opened < 400) return false; opened = Date.now();
+      // 開ききるまでのすき間に、裏でゲームが進まないようにする（オートの待ち時間も止める）
+      opening = opened; kag.stat.is_wait_auto = false;
+      if (n == "displaySave" || n == "displayLoad") $(".aruka_sys_save, .aruka_sys_load").remove();
+      var ok = f0.apply(this, arguments); if (ok === false) opening = 0; return ok; };
+  });
+  // セーブが終わるまで、ほかの操作を受けつけない。
+  // （本体は画面を閉じてから裏で撮影するので、その間に進めると「台本の場所」と「画面」がずれたデータになり、ロードすると止まる）
+  var save0 = kag.menu.doSave;
+  kag.menu.doSave = function (num, cb) {
+    if ($(".aruka_saving").not(".done").length) return;
+    $(".aruka_saving").remove();
+    var $s = $('<div class="aruka_saving"><b>セーブ中…</b></div>').appendTo("body"), t = setTimeout(function () { $s.remove(); }, 8000);
+    $s.on("touchstart touchend mousedown mouseup click", function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); });
+    return save0.call(this, num, function () {
+      clearTimeout(t); $s.addClass("done").children().text("セーブしました！"); setTimeout(function () { $s.remove(); }, 900);
+      if (cb) cb.apply(this, arguments);
+    });
+  };
+  // メニューの開け閉めを速くする（本体は 0.3 秒ずつ）。画面の部品も先に取っておく
+  $.each(["fadeIn", "fadeOut"], function (i, n) {
+    var f0 = $.fn[n];
+    $.fn[n] = function (ms) { if (this.is(".layer_menu") && ms > 100) arguments[0] = 100; return f0.apply(this, arguments); };
+  });
+  $.each(["menu", "save", "load", "backlog"], function (i, n) { $.get("./data/others/aruka_" + n + ".html"); });
+
+  // ---- 選択肢：押したらすぐ色を変え、ゲーム側の用意ができしだい1回だけ決定する ----
+  // （本体は、選択肢が出そろう前に押すと何もせず捨ててしまう。スキップ直後に起きやすい）
+  var down = null;
+  function choose(g) {
+    var till = Date.now() + 2000;
+    (function go() {
+      if (!g.isConnected) return;
+      if (busy()) { $(g).removeClass("aruka_down"); return; }
+      if (kag.stat.is_strong_stop === true) { chosen = Date.now(); $(g).click(); return; }   // 本体の決定処理（スマホでは tap、PCでは click）
+      if (Date.now() < till) setTimeout(go, 15); else $(g).removeClass("aruka_down");
+    })();
+  }
+  function choice(e) {
+    var g = e.isTrusted !== false && e.target.closest && e.target.closest(".glink_button"); if (!g) { if (e.type != "touchstart" && down) { $(down).removeClass("aruka_down"); down = null; } return; }
+    if (e.defaultPrevented && block) return;
+    e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault();
+    var p = (e.changedTouches && e.changedTouches[0]) || e;
+    if (e.type == "touchstart" || e.type == "mousedown") { if (e.button) return; down = g; down.aruka_xy = [p.clientX, p.clientY]; $(g).addClass("aruka_down"); }
+    else if (e.type == "touchend" || e.type == "mouseup") {
+      if (down === g && g.aruka_xy && Math.abs(p.clientX - g.aruka_xy[0]) + Math.abs(p.clientY - g.aruka_xy[1]) < 60) { if (e.type == "touchend" && window.aruka_sound_click) window.aruka_sound_click({ target: g }); down = null; choose(g); }
+      else $(g).removeClass("aruka_down");
+    }
+  }
+  $.each(["touchstart", "touchend", "mousedown", "mouseup", "click"], function (i, t) { window.addEventListener(t, choice, { capture: true, passive: false }); });
+
+  // ---- 確認の画面（タイトルに戻ります、など）の言葉と、タイトルへの戻り方 ----
+  $(".remodal-cancel").text("やめる"); $(".remodal-confirm").text("はい");
+  kag.backTitle = function () {
+    $.confirm("タイトルに戻りますか？<small>セーブしていないところは消えます</small>", function () {
+      kag.stat.f.aruka_rolling = false; kag.stat.is_skip = false; finish();
+      $(".layer_menu").hide().empty(); if (window.aruka_hush) window.aruka_hush();
+      kag.ftag.startTag("jump", { storage: "aruka.ks", target: "*to_title" });   // ページを読み込み直さないので、すぐ戻れる
+    });
+  };
+
+  // ---- 6. メニューボタン：文字の途中や場面の切り替え中に押しても、開けるようになりしだい開く（本体は無視してしまう） ----
+  var want = 0;
+  function idle() {
+    var st = kag.stat, t = kag.ftag.array_tag && kag.ftag.array_tag[kag.ftag.current_order_index], n = t ? t.name : "";
+    if (st.is_adding_text || st.is_wait || Date.now() - chosen < 350 || $(".glink_button.aruka_down").length || busy()) return false;
+    return ((n == "p" || n == "l") && $(".layer_event_click").css("display") != "none") || (n == "s" && st.is_strong_stop);
+  }
   setInterval(function () {
-    $(".layer_event_click").each(function () { if (!this.aruka_tap2) { this.aruka_tap2 = true; $(this).on("touchend", function (e) { e.stopPropagation(); }); } });
-  }, 500);
+    if (!want) return;
+    if ($(".layer_menu").css("display") != "none" || $(".aruka_gold, .aruka_sys_list").length || Date.now() - want > 5000) { want = 0; return; }
+    if (idle()) { want = 0; kag.menu.showMenu(); } else complete();
+  }, 40);
+  function menuButton(e) {
+    if (e.isTrusted === false || !e.target.closest || !e.target.closest(".aruka_sysbtn")) return;
+    e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault();
+    if (e.type != "touchend" && e.type != "click") return;
+    if (window.aruka_sound_click) window.aruka_sound_click({ target: e.target });
+    kag.stat.is_skip = false; want = Date.now();
+  }
+  $.each(["touchstart", "touchend", "mousedown", "click"], function (i, t) { window.addEventListener(t, menuButton, { capture: true, passive: false }); });
+
+  // 画面のタップを受けたとき。まだ文章の途中なら最後まで出して true を返す（次へは進めない）
+  function complete() {
+    var st = kag.stat;
+    if ($(".layer_event_click").css("display") == "none" || busy() || Date.now() - chosen < 350) return true;
+    if (!kag.tmp.ready_audio || st.is_hide_message || st.is_skip === true) return false;
+    var t = kag.ftag.array_tag && kag.ftag.array_tag[kag.ftag.current_order_index], n = t ? t.name : "";
+    // 文章が出終わった瞬間にタップすると「途中で押した」印が残り、次へ進めなくなることがあるので、待っている間は消しておく
+    if ((n == "p" || n == "l") && !st.is_adding_text) { st.is_click_text = false; return false; }    // ふつうのタップ待ち：そのまま次へ
+    if (fast || !(st.is_adding_text || n == "text" || n == "r" || n == "emb")) return true;
+    if (st.f.aruka_rolling === true) stopDice = true;
+    fast = true; st.is_nowait = true; if (st.is_adding_text) st.is_click_text = true; guard = setTimeout(finish, 2000);
+    return true;
+  }
+  document.addEventListener("click", function (e) {   // マウス
+    if (!e.isTrusted || !e.target.classList || !e.target.classList.contains("layer_event_click")) return;
+    if (complete()) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  // スマホ：クリックを待たず、指を離した瞬間に自分で進める。
+  // （本体は 0.35 秒以内の2回目のタップを捨て、iPhone は画面が動いていると1回目をクリックにしないことがあるため）
+  var from = null, at = 0;
+  function pos(e) { var t = e.changedTouches && e.changedTouches[0]; return t ? [t.clientX, t.clientY] : null; }
+  var OTHER = ".remodal-confirm, .remodal-cancel";
+  document.addEventListener("touchstart", function (e) { from = e.touches.length == 1 ? pos(e) : null; at = Date.now(); }, { capture: true, passive: true });
+  document.addEventListener("touchend", function (e) {
+    var p = pos(e), a = from, el = e.target; from = null;
+    if (!a || !p || !el.classList || Math.abs(p[0] - a[0]) + Math.abs(p[1] - a[1]) > 24 || Date.now() - at > 1500) return;
+    if (el.classList.contains("layer_event_click")) {
+      e.preventDefault(); setTimeout(function () { kag.key_mouse.is_swipe = false; if (!complete()) $(el).trigger("click"); }, 0);   // 本体の touchend の処理が済んでから
+    } else if ($(el).closest(OTHER).length) { e.preventDefault(); $(el).closest(OTHER)[0].click(); }
+  }, { capture: true, passive: false });
 })();

@@ -15,13 +15,11 @@
 
 <script>
 	// バックログ（本体のメニューにはボタンが無いので自前で呼ぶ）
-	$(".aruka_menu_log").click(function (e) {
+	aruka_press($(".aruka_menu_log"), function () {
 		TYRANO.kag.menu.displayLog();
-		e.stopPropagation();
 	});
 	// エンディング一覧（data/others/aruka_endings.js）。閉じるとメニューに戻る
-	$(".aruka_menu_end").click(function (e) {
-		e.stopPropagation();
+	aruka_press($(".aruka_menu_end"), function () {
 		window.aruka_show_endings($(".aruka_sys_menu"));
 	});
 </script>

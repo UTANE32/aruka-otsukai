@@ -5,6 +5,7 @@
 
 	<div class="aruka_sys_title">SAVE</div>
 	<div class="aruka_sys_sub">セーブする場所を選んでね</div>
+	<div class="aruka_reset aruka_code_open">セーブコード</div>
 	<div class="aruka_sys_close menu_close">×</div>
 
 	<div class="area_save_list">
@@ -31,6 +32,7 @@
 	<!-- ページ切替（一覧の下） -->
 	<div class="aruka_pages"><span data-page="0">1ページ目（No.1〜10）</span><span data-page="1">2ページ目（No.11〜20）</span></div>
 <script>
+	aruka_press($(".aruka_code_open"), function () { window.aruka_code.open($(".aruka_sys_save"), "displaySave"); });   // data/others/aruka_code.js
 	// 10個ずつのページ切替。最後に見ていたページを覚えておく
 	function aruka_show_page(p) {
 		window.aruka_page = p;

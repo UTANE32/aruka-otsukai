@@ -78,7 +78,7 @@
 [chara_new name="neko2" storage="chara/neko/second.png" jname="猫"]
 [chara_new name="yakuzaishi" storage="chara/yakuzaishi/normal.png" jname="薬剤師" height="680"]
 ; タイトルで「後日談」を選んだときは、準備だけ済ませて後日談へ
-[jump storage="aruka_after.ks" target="*true" cond="tf.aruka_true == true"]
+[jump storage="&tf.aruka_go?'aruka_code.ks':'aruka_after.ks'" target="&tf.aruka_go?'*resume':'*true'" cond="tf.aruka_true == true || !!tf.aruka_go"]
 [eval exp="f.retrying = false"]
 [eval exp="f.cp_label = '*start'"]
 [eval exp="f.cp_san = 60"]

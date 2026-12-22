@@ -3,6 +3,8 @@
    ・スキップ：本体のスキップを使う。選択肢・ダイス・エンド画面で自動的に止まる
    見た目は aruka_ui.css の .aruka_play */
 (function () {
+  if (window.aruka_play_on) return;
+  window.aruka_play_on = true;
   var AUTO_BASE = 1200, AUTO_PER_CHAR = 65;   // オートの待ち時間（ミリ秒）：基本 ＋ 1文字あたり
   var auto = false, key = "", since = 0;
   function kag() { return window.TYRANO && TYRANO.kag; }
@@ -25,11 +27,9 @@
   function build() {
     var $b = $('<div class="aruka_play"><span class="auto">オート</span><span class="skip">スキップ</span></div>');
     // ゲーム本体に「画面をタップした」と思われないように、ここで止める
-    $b.on("mousedown mouseup touchstart touchend click", function (e) {
-      e.stopPropagation();
-      if (e.type != "click") return;
-      var k = kag(), $t = $(e.target).closest("span"); if (!$t.length || !talking(k)) return;
-      if (window.aruka_se) window.aruka_se("se_select");
+    $b.on("mousedown mouseup touchstart touchend click", function (e) { e.stopPropagation(); });
+    window.aruka_press($b.find("span"), function () {
+      var k = kag(), $t = $(this); if (!talking(k)) return;
       if ($t.hasClass("auto")) { k.stat.is_skip = false; setAuto(!auto); } else setSkip(k.stat.is_skip !== true);
       draw(k);
     });

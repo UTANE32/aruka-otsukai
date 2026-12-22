@@ -5,6 +5,8 @@
    ・セリフに音を足す：下の CUES に [/セリフの一部/, "ファイル名"] を1行足す
    ・効果音をぜんぶ消す：ON を false にする */
 (function () {
+  if (window.aruka_sound_on) return;   // 二重に起動すると、前に鳴らした音を止められなくなる
+  window.aruka_sound_on = true;
   var ON = true;
   // セリフにこの言葉が出たら鳴らす音（上から順に、最初に当たったもの）
   var CUES = [
@@ -18,7 +20,7 @@
   ];
   var BG = { "pharmacy.jpg": "se_chime", "pharmacy_near.jpg": "se_chime", "conbini.jpg": "se_chime" };  // 背景が変わったとき
   var VOL = { se_select: 0.8 };
-  var cache = {}, last = { text: "", hit: "", bg: null, end: "", roll: false, siren: false };
+  var hushed = 0, left = false, cache = {}, last = { text: "", hit: "", bg: null, end: "", roll: false, siren: false };
   function kag() { return window.TYRANO && TYRANO.kag; }
   function get(name, loop) {
     if (!cache[name]) {
@@ -33,12 +35,24 @@
   function preload() { if (ALL.length) get("se_" + ALL.shift()); }
   function play(names) {
     if (!ON || !kag() || !kag().tmp.ready_audio || kag().stat.is_skip === true) return;
-    $.each(String(names).split(","), function (i, n) { setTimeout(function () { var h = get(n); h.stop(); h.play(); }, i * 420); });
+    var turn = hushed;
+    $.each(String(names).split(","), function (i, n) { setTimeout(function () { if (i && turn != hushed) return; var h = get(n); h.stop(); h.play(); }, i * 420); });
   }
   function loop(name, on) {
     if (on && ON && kag().tmp.ready_audio) { var h = get(name, true); if (!h.playing()) h.play(); }
     else if (cache[name]) cache[name].stop();
   }
+  // 鳴っている効果音をすっと消す（0.15秒）。エンド画面を離れるとき、タイトルに戻るとき、ロードしたときに使う
+  function hush() {
+    hushed++;
+    $.each(cache, function (n, h) {
+      if (n == "se_select" || n == "se_close" || n == "se_open" || !h.playing()) return;
+      h.fade(h.volume(), 0, 150); setTimeout(function () { h.stop(); }, 160);
+    });
+    var se = kag().tmp.map_se || {}; for (var b in se) if (se[b] && se[b].playing && se[b].playing()) se[b].stop();
+    last.roll = last.siren = false;
+  }
+  window.aruka_hush = hush;
   window.aruka_se = play;   // マクロから aruka_se("se_jump") のように呼ぶ
 
   // エンド画面：BGMを静かに消して、種類に合った短い曲を鳴らす
@@ -65,12 +79,14 @@
     var roll = k.stat.f.aruka_rolling === true && $(".dice_num").length > 0, siren = $(".siren_light").length > 0;
     if (roll !== last.roll) { loop("se_dice_roll", roll); if (!roll) play("se_dice_stop"); last.roll = roll; }
     if (siren !== last.siren) { loop("se_siren", siren); last.siren = siren; }
-    // エンド画面
-    var e = $(".end_ui").map(function () { return $(this).text(); }).get().join(" ").replace(/\u00a0/g, " ");
-    if (/END|後日談/.test(e)) { if (!last.end) { last.end = e; ending(e); } } else last.end = "";
     // SAN値が低いと、いつもの曲が少しずつ低く、遅くなる
     var b = k.tmp.map_bgm && k.tmp.map_bgm[0], san = k.stat.f.san;
     if (b && b.rate) { var r = (/aruka_normal/.test(k.stat.current_bgm || "") && k.stat.f.aruka_hud !== false && san <= 30) ? (san <= 15 ? 0.8 : 0.9) : 1; if (b.rate() !== r) b.rate(r); }
+    // エンド画面
+    var e = $(".end_ui").map(function () { return $(this).text(); }).get().join(" ").replace(/\u00a0/g, " ");
+    if (!$(".end_ui").length) left = false;
+    if (left) return;                      // もうボタンを押した。画面が片づくのを待つ
+    if (/END|後日談/.test(e)) { if (!last.end) { last.end = e; ending(e); } } else if (last.end) { last.end = ""; hush(); }
   }
   if (window.aruka_sound_timer) clearInterval(window.aruka_sound_timer);
   window.aruka_sound_timer = setInterval(watch, 110);
@@ -78,9 +94,10 @@
   document.removeEventListener("click", window.aruka_sound_click, true);
   window.aruka_sound_click = function (e) {
     var $t = $(e.target); if (!$t.closest) return;
+    if ($t.closest(".glink_button").length && $(".end_ui").length && !left) { left = true; last.end = ""; hush(); }
     if ($t.closest(".aruka_sys_close, .menu_close").length) play("se_close");
     else if ($t.closest(".aruka_sysbtn").length) play("se_open");
-    else if ($t.closest(".glink_button, .aruka_sys_btn, .save_display_area, .aruka_end.got, .aruka_reset, .aruka_gold span, .aruka_gold em, .remodal-confirm, .remodal-cancel").length) play("se_select");
+    else if ($t.closest(".glink_button, .aruka_sys_btn, .save_display_area, .aruka_end.got, .aruka_reset, .aruka_gold span, .aruka_gold em, .aruka_play span, .aruka_code_go, .aruka_hint, .aruka_del, .aruka_pages span, .remodal-confirm, .remodal-cancel").length) play("se_select");
   };
   document.addEventListener("click", window.aruka_sound_click, true);
 })();

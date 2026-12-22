@@ -18,6 +18,7 @@
     if (!window.aruka_first_ready && Date.now() - t0 < 9000) return;   // 最初の場面の絵も先に読み込んでおく
     clearInterval(wait); $tap.children("u").remove(); $tap.children().css("visibility", "visible");
   }, 50);
+  $tap.on("touchend", function (e) { e.preventDefault(); this.click(); });   // iPhone でも1回のタップで始まるように
   document.getElementById("tyrano_base").addEventListener("click", function () {
     clearInterval(wait); $tap.addClass("out"); setTimeout(function () { $tap.remove(); }, 500);
     if (kag.tmp.ready_audio) return;
@@ -31,7 +32,7 @@
 ; ---- 見た目の準備（本編と同じCSS・フォント・システム画面）----
 [loadcss file="./data/others/aruka_ui.css"]
 [loadjs storage="aruka_smooth.js"]
-[loadjs storage="aruka_endings.js"][loadjs storage="aruka_sound.js"]
+[loadjs storage="aruka_endings.js"][loadjs storage="aruka_sound.js"][loadjs storage="aruka_code.js"]
 [sysview type="menu" storage="./data/others/aruka_menu.html"]
 [sysview type="save" storage="./data/others/aruka_save.html"]
 [sysview type="load" storage="./data/others/aruka_load.html"]
@@ -76,7 +77,7 @@ tf.aruka_open = (base >= 13);
 [endscript]
 [ptext layer="1" name="title_count" x="0" y="678" width="1280" align="center" size="20" bold="bold" face="ArukaMaru" color="0xd9706a" text="&'見つけたエンド　' + tf.aruka_count + ' / 23' + (sf.aruka_gold ? '　　★金のサイコロ' : '')"]
 ; ---- 右下のバージョン表示。更新したら、下の text の数字を変える（小さな修正 1.1.1／機能の追加 1.2.0） ----
-[ptext layer="1" name="title_count" x="1040" y="680" width="222" align="right" size="18" bold="bold" face="ArukaMaru" color="0xb0766c" text="Ver. 1.1.0"]
+[ptext layer="1" name="title_count" x="1040" y="680" width="222" align="right" size="18" bold="bold" face="ArukaMaru" color="0xb0766c" text="Ver. 1.2.0"]
 
 *buttons
 [if exp="tf.aruka_open"]
@@ -110,4 +111,4 @@ window.aruka_show_endings($(".tyrano_base"), function () {
 
 *load
 [showload]
-[jump target="*buttons"]
+[jump target="*refresh"]

@@ -1,8 +1,31 @@
-/* 押したボタンだけに反応させる。スマホでは、本体が .click() を「グループ全部を押した」ことにしてしまうため、
-   ボタンには必ず aruka_press($(要素), 動作) を使う */
+/* ボタンは必ず aruka_press($(要素), 動作) で作る。
+   ・スマホでは、指を離した瞬間に自分で動かす。iPhone は「触れた瞬間に画面が変わると、1回目のタップをクリックにしない」ため、クリックを待つと2回押すことになる
+   ・本体の .click() は、スマホだと「グループ全部を押した」ことになるので使わない */
+(function () {
+var last = { t: 0, x: 0, y: 0 };
+/* 連打よけ：すぐ前と同じ場所を続けて叩いたときは押したことにしない（＋−のボタンだけは連打できる） */
+function again(e, el) {
+  var o = e.originalEvent || e, p = (o.changedTouches && o.changedTouches[0]) || o, now = Date.now(), x = p.clientX || 0, y = p.clientY || 0;
+  var near = Math.abs(x - last.x) + Math.abs(y - last.y) < 40, wait = $(el).is(".aruka_del, .aruka_reset") ? 600 : 280;
+  if ($(el).is(".aruka_gold_row span")) wait = 0;
+  if ($(el).is(".aruka_play span")) wait = 120;
+  if (near && now - last.t < wait) { if (wait > 300) last.t = now; return true; }
+  last = { t: now, x: x, y: y }; return false;
+}
 window.aruka_press = function ($b, fn) {
-  return $b.on("touchstart touchend", function (e) { e.stopPropagation(); }).on("click", function (e) { e.stopPropagation(); fn.call(this, e); });
+  return $b.on("touchstart", function (e) {
+    e.stopPropagation(); var t = e.originalEvent && e.originalEvent.changedTouches && e.originalEvent.changedTouches[0];
+    this.aruka_from = t ? [t.clientX, t.clientY] : null;
+  }).on("touchend", function (e) {
+    e.stopPropagation(); var t = e.originalEvent && e.originalEvent.changedTouches && e.originalEvent.changedTouches[0], a = this.aruka_from;
+    if (!t || !a || Math.abs(t.clientX - a[0]) + Math.abs(t.clientY - a[1]) > 24) return;   // 指がすべったときは押したことにしない
+    this.aruka_from = null; if (e.cancelable !== false) e.preventDefault();                  // このあとの（二重の）クリックを止める
+    if (again(e, this)) return;
+    if (window.aruka_sound_click) window.aruka_sound_click({ target: e.target });
+    fn.call(this, e);
+  }).on("click", function (e) { e.stopPropagation(); if (!again(e, this)) fn.call(this, e); });
 };
+})();
 // アルカちゃんのおつかい：エンディング一覧と解説
 // タイトル（aruka_title.ks）とメニュー（aruka_menu.html）の両方から使う。
 // 並び順・タイトル・ヒント・解説・ひとことは、このファイルを書き換える。

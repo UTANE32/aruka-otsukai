@@ -313,7 +313,7 @@ window.aruka_san_timer = setInterval(function () {
 ; ---- メニューの「エンディング一覧」用 ----
 [loadjs storage="aruka_endings.js"]
 ; ---- 効果音（中身は data/others/aruka_sound.js） ----
-[loadjs storage="aruka_smooth.js"][loadjs storage="aruka_sound.js"][loadjs storage="aruka_play.js"]
+[loadjs storage="aruka_smooth.js"][loadjs storage="aruka_sound.js"][loadjs storage="aruka_play.js"][loadjs storage="aruka_code.js"]
 
 ; ---- 場面用のBGM（同じ曲が流れていれば何もしない）----
 [macro name="bgm_mad"]
