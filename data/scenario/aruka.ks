@@ -25,8 +25,8 @@
 ; f.retrying が true のときだけ、チェックポイント側で背景・立ち絵を復元する。
 
 *start
-; ---- メッセージウィンドウ：画面下部、フレーム画像 data/image/ui/message_frame.png（1280x720想定）----
-[position layer="message0" page="fore" frame="ui/message_frame.png" opacity="255" left="40" top="430" width="1200" height="275" marginl="48" margint="68" marginr="56" marginb="16"]
+; ---- メッセージウィンドウ：画面下部、フレーム画像 data/image/ui/message_window.png（1280x720想定）----
+[position layer="message0" page="fore" frame="ui/message_window.png" opacity="255" left="40" top="430" width="1200" height="275" marginl="48" margint="68" marginr="56" marginb="16"]
 ; ボタンのデザインとフォント（data/others/aruka_ui.css）
 [loadcss file="./data/others/aruka_ui.css"]
 ; ---- 右上のメニューボタン：ピンクの三本線アイコン（標準の右下メニューボタンは隠す）----

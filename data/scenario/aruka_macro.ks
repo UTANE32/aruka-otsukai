@@ -4,7 +4,7 @@
 ; マクロはセーブデータにも保存されるため、古いセーブをロードしても最新の定義になるようにしている。
 ; ---- ウィンドウ切替マクロ：会話＝名前タブあり／ダイス・選択肢＝タブなし ----
 [macro name="win_talk"]
-[position layer="message0" page="fore" frame="ui/message_frame.png" marginl="48" margint="68" marginr="56" marginb="16"]
+[position layer="message0" page="fore" frame="ui/message_window.png" marginl="48" margint="68" marginr="56" marginb="16"]
 [endmacro]
 [macro name="win_system"]
 [position layer="message0" page="fore" frame="ui/message_frame_notab.png" marginl="48" margint="52" marginr="56" marginb="16"]
