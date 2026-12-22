@@ -1,0 +1,17 @@
+{
+  "name": "アルカちゃんのおつかい",
+  "short_name": "アルカ",
+  "description": "お薬を買いに行くだけなのに、エンディングが23個あるノベルゲーム",
+  "lang": "ja",
+  "start_url": "../../index.html",
+  "scope": "../../",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#FFF6EA",
+  "theme_color": "#F08E84",
+  "icons": [
+    { "src": "../image/icon/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../image/icon/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "../image/icon/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
