@@ -3,6 +3,28 @@
 ; first.ks からジャンプしてくる。「はじめから」で aruka.ks の *start へ。
 
 *title
+; ---- 「タップしてはじめる」：タイトルより先に出して、裏でタイトルを準備する ----
+; ブラウザは一度触られるまで音を鳴らせないので、最初に1回だけタップしてもらい、そこで曲を鳴らし始める（見た目は aruka_ui.css の .aruka_tap）
+[iscript]
+(function () {
+  var kag = TYRANO.kag;
+  if (kag.tmp.ready_audio || $(".aruka_tap").length) return;
+  var $tap = $('<div class="aruka_tap" style="position:absolute;left:0;top:0;width:1280px;height:720px;z-index:999999999;background:#FFF6EA;cursor:pointer"><div style="visibility:hidden"><b>アルカちゃんのおつかい</b><span>タップしてはじめる</span><i>音が出ます</i></div></div>');
+  $(".tyrano_base").append($tap);
+  // 飾り（CSSとフォント）が読み込めてから文字を見せる
+  var t0 = Date.now(), wait = setInterval(function () {
+    if ($tap.css("text-align") != "center") return;
+    if (document.fonts && document.fonts.check && !document.fonts.check("52px ArukaMaru", "アルカ") && Date.now() - t0 < 4000) return;
+    clearInterval(wait); $tap.children().css("visibility", "visible");
+  }, 50);
+  document.getElementById("tyrano_base").addEventListener("click", function () {
+    clearInterval(wait); $tap.addClass("out"); setTimeout(function () { $tap.remove(); }, 500);
+    if (kag.tmp.ready_audio) return;
+    kag.readyAudio();
+    kag.ftag.startTag("playbgm", { storage: "aruka_title.ogg", fadein: "true", time: "800", stop: "true" });
+  }, { capture: true, once: true });
+})();
+[endscript]
 [eval exp="f.aruka_hud = false"]
 [cm]
 ; ---- 見た目の準備（本編と同じCSS・フォント・システム画面）----
@@ -35,24 +57,7 @@
 [layopt layer="1" visible="true"]
 ; ロゴは aruka_ui.css の .title_logo でふわふわ浮く
 [image layer="1" name="title_logo" folder="image" storage="ui/title_logo.png" left="230" top="70" time="800"]
-; ブラウザはクリックされるまで音を鳴らせず、[playbgm] がそこで止まる。
-; まだ鳴らせないときは止まらずに先へ進み、最初のクリックで曲を鳴らし始める
-[iscript]
-(function () {
-  var kag = TYRANO.kag;
-  if (kag.tmp.ready_audio) return;
-  // タイトルが出た瞬間から曲を流すため、最初に1回だけタップしてもらう（見た目は aruka_ui.css の .aruka_tap）
-  var $tap = $('<div class="aruka_tap"><b>アルカちゃんのおつかい</b><span>タップしてはじめる</span><i>音が出ます</i></div>');
-  $(".tyrano_base").append($tap);
-  $tap.on("click", function () { $tap.addClass("out"); setTimeout(function () { $tap.remove(); }, 500); });
-  document.getElementById("tyrano_base").addEventListener("click", function () {
-    if (kag.tmp.ready_audio) return;
-    kag.readyAudio();
-    kag.ftag.startTag("playbgm", { storage: "aruka_title.ogg", fadein: "true", time: "800", stop: "true" });
-  }, { capture: true, once: true });
-})();
-[endscript]
-[if exp="TYRANO.kag.tmp.ready_audio && TYRANO.kag.stat.current_bgm != 'aruka_title.ogg'"]
+[if exp="TYRANO.kag.tmp.ready_audio && !/^aruka_title/.test(TYRANO.kag.stat.current_bgm || '')"]
 [playbgm storage="aruka_title.ogg" fadein="true" time="800"]
 [endif]
 
