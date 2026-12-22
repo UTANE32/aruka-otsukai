@@ -210,7 +210,7 @@ SELECT 01：どこに行く？[r]
 「意外と乗れるもんだなあ〜！」[p]
 #
 しかし、前方から歩行者が！[p]
-[chara_show name="obaasan" time="0"]
+[chara_ready name="obaasan"]
 [zanzou name="obaasan" mode="in" dx="420"]
 #通りすがりのおばあさん
 「おや……」[p]

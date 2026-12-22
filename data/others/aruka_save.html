@@ -37,11 +37,11 @@
 		$(".aruka_pages span").removeClass("on").filter("[data-page=" + p + "]").addClass("on");
 		$(".aruka_sys .save_display_area").each(function () { $(this).toggle(Math.floor(parseInt($(this).attr("data-num")) / 10) == p); });
 	}
-	$(".aruka_pages span").click(function (e) { e.stopPropagation(); aruka_show_page(parseInt($(this).attr("data-page"))); });
+	aruka_press($(".aruka_pages span"), function (e) { e.stopPropagation(); aruka_show_page(parseInt($(this).attr("data-page"))); });
 	aruka_show_page(window.aruka_page || 0);
 
 	// 「消す」ボタン：1回目で確認に変わり、もう1回押すとその枠のデータを消す（元に戻せない）
-	$(".aruka_del").click(function (e) {
+	aruka_press($(".aruka_del"), function (e) {
 		e.stopPropagation();
 		var $b = $(this), $li = $b.closest(".save_display_area"), num = parseInt($li.attr("data-num"));
 		if (!$b.hasClass("sure")) {

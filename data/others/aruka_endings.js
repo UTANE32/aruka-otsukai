@@ -1,3 +1,8 @@
+/* 押したボタンだけに反応させる。スマホでは、本体が .click() を「グループ全部を押した」ことにしてしまうため、
+   ボタンには必ず aruka_press($(要素), 動作) を使う */
+window.aruka_press = function ($b, fn) {
+  return $b.on("touchstart touchend", function (e) { e.stopPropagation(); }).on("click", function (e) { e.stopPropagation(); fn.call(this, e); });
+};
 // アルカちゃんのおつかい：エンディング一覧と解説
 // タイトル（aruka_title.ks）とメニュー（aruka_menu.html）の両方から使う。
 // 並び順・タイトル・ヒント・解説・ひとことは、このファイルを書き換える。
@@ -61,7 +66,7 @@ function detail(e) {
   $d.find(".pic").css("background-image", "url(./data/bgimage/" + x[0] + ".jpg)");
   $d.find("small").text(e[1]); $d.find("h3").text(e[2]); $d.find("p").text(x[1]);
   for (var k = 2; k < x.length; k++) $d.find(".talk").append($('<div class="line"></div>').toggleClass("papa", x[k][0] == "お父さん").append($("<em></em>").text(x[k][0]), $("<span></span>").text("「" + x[k][1] + "」")));
-  $d.click(function (ev) { ev.stopPropagation(); if ($(ev.target).is(".aruka_detail, .aruka_sys_close")) $d.remove(); });
+  aruka_press($d, function (ev) { ev.stopPropagation(); if ($(ev.target).is(".aruka_detail, .aruka_sys_close")) $d.remove(); });
   $w.append($d);
 }
 var ends = TYRANO.kag.variable.sf.aruka_ends || {};
@@ -72,10 +77,10 @@ $.each(list, function (i, e) {
   var got = !!ends[e[0]], $c = $('<div class="aruka_end"></div>').toggleClass("got", got);
   $c.append($('<span class="aruka_slot_no"></span>').text(e[0]));
   var $t = $('<span class="aruka_end_text"></span>').appendTo($c);
-  if (got) { $t.append($("<small></small>").text(e[1]), $("<b></b>").text(e[2])); $c.click(function (ev) { ev.stopPropagation(); detail(e); }); }
+  if (got) { $t.append($("<small></small>").text(e[1]), $("<b></b>").text(e[2])); aruka_press($c, function (ev) { detail(e); }); }
   else {
     $t.append($("<b></b>").text("？？？"));
-    $('<span class="aruka_hint">ヒント</span>').appendTo($c).click(function (ev) {
+    aruka_press($('<span class="aruka_hint">ヒント</span>').appendTo($c), function (ev) {
       ev.stopPropagation(); $c.addClass("hinted"); // 改行は「、」の後だけで起きるように、区切りごとに分けて入れる
       var $i = $("<i></i>"); $.each(e[3].match(/[^、。]+[、。]?/g), function (k, w) { $i.append($('<span style="display:inline-block"></span>').text(w)); });
       $t.empty().append($i); $(this).remove();
@@ -83,9 +88,9 @@ $.each(list, function (i, e) {
   }
   $w.find(".aruka_ends").append($c);
 });
-$w.children(".aruka_sys_close").click(function (ev) { ev.stopPropagation(); $w.remove(); if (onclose) onclose(); });
+aruka_press($w.children(".aruka_sys_close"), function (ev) { ev.stopPropagation(); $w.remove(); if (onclose) onclose(); });
 // 記録のリセット：見つけたエンドと金のサイコロを消す（＝タイトルの「後日談」も消える）。セーブデータは消さない
-$('<div class="aruka_reset">記録をリセット</div>').appendTo($w).click(function (ev) {
+aruka_press($('<div class="aruka_reset">記録をリセット</div>').appendTo($w), function (ev) {
   ev.stopPropagation();
   var $b = $(this);
   if (!$b.hasClass("sure")) {
@@ -98,6 +103,6 @@ $('<div class="aruka_reset">記録をリセット</div>').appendTo($w).click(fun
   window.aruka_show_endings($parent, onclose);
 });
 // 一覧の外側や余白のクリックが、後ろの画面に届かないようにする
-$w.click(function (ev) { ev.stopPropagation(); });
+aruka_press($w, function () {});
 $parent.append($w);
 };

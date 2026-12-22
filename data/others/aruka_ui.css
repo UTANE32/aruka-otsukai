@@ -371,3 +371,13 @@
   border: 4px solid #F08E84; border-radius: 40px; box-shadow: 0 6px 0 #EFA9A1; animation: aruka_tap_pulse 1.6s ease-in-out infinite; }
 .aruka_tap i { display: block; margin-top: 34px; font-size: 20px; font-style: normal; color: #9A857D; }
 @keyframes aruka_tap_pulse { 50% { transform: scale(1.05); } }
+
+/* ---- 会話中のオート・スキップのボタン（セリフ枠の右上） ---- */
+.aruka_play { position: absolute; left: 948px; top: 420px; z-index: 99999990; display: none; white-space: nowrap; }
+.aruka_play span { display: inline-block; box-sizing: border-box; width: 132px; height: 54px; line-height: 46px; margin-left: 8px; text-align: center; cursor: pointer;
+  font: bold 21px/46px ArukaMaru, sans-serif; color: #D9706A; background: #FFFBF5; border: 4px solid #F08E84; border-radius: 27px; box-shadow: 0 4px 0 #EFA9A1;
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.aruka_play span { position: relative; }
+.aruka_play span::after { content: ""; position: absolute; left: -6px; right: -6px; top: -22px; bottom: -14px; }  /* 指で押しやすいよう、見た目より広く反応させる */
+.aruka_play span.on { color: #FFFFFF; background: #F08E84; box-shadow: 0 2px 0 #D9706A; }
+@media (hover: hover) { .aruka_play span:not(.on):hover { background: #FDE5E0; } }

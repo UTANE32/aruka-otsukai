@@ -69,7 +69,7 @@
 #アルカ
 「うちの、すぐ隣！」[p]
 [bg storage="pharmacy_near.jpg" time="600"]
-[chara_show name="obaasan" time="0"]
+[chara_ready name="obaasan"]
 [zanzou name="obaasan" mode="in" dx="420"]
 #おばあさん
 「おや、危ないよ」[p]

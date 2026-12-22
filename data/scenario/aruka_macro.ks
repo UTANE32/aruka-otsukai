@@ -15,7 +15,7 @@
 [macro name="end_screen"]
 [iscript]
 (function () {
-  var id = String(mp.type || "").slice(-2);
+  TYRANO.kag.stat.is_skip = false; var id = String(mp.type || "").slice(-2);
   if (!sf.aruka_ends) sf.aruka_ends = {};
   if (/^[0-9][0-9]$/.test(id)) sf.aruka_ends[id] = 1;
   tf.aruka_count = Object.keys(sf.aruka_ends).length;
@@ -49,7 +49,7 @@
 [ptext face="ArukaMaru" layer="2" name="dice_ui,dice_num" x="460" y="114" width="360" align="center" size="96" bold="bold" color="0x4a3b36" text="--"]
 [ptext face="ArukaMaru" layer="2" name="dice_ui,dice_goal" x="460" y="248" width="360" align="center" size="24" bold="bold" color="0x4a3b36" text="&'目標：' + f.aruka_target + ' 以下で成功'"]
 ; 数字を回し始める（実際に回すのはファイル末尾のタイマー。f に入れておくので、ロードしても回り続ける）
-[eval exp="f.aruka_rolling = true"]
+[eval exp="f.aruka_rolling = true; TYRANO.kag.stat.is_skip = false"]
 [cm]
 画面をクリックしてダイスを止めよう！[l]
 [cm]
@@ -146,7 +146,7 @@ SAN値：[emb exp="f.aruka_before"] → [emb exp="f.san"]（[emb exp="f.aruka_si
   if (window.aruka_se) aruka_se("se_dodge"); var name = mp.name || "obaasan", mode = mp.mode || "dodge", dx = parseInt(mp.dx || 200);
   var $c = $(".layer_fore").find("." + name + ".tyrano_chara").first();
   if (!$c.length) return;
-  var base = parseInt($c.css("left")) || 0, n = 5;
+  $("#aruka_ready").remove(); if (mode == "in") return window.aruka_dash($c, name, dx); var base = parseInt($c.css("left")) || 0, n = 5;
   var from = (mode == "in") ? base + dx : base, to = (mode == "in") ? base : base + dx;
   for (var i = 0; i < n; i++) {
     var t = i / n, x = from + (to - from) * t;
@@ -239,10 +239,10 @@ SAN値：[emb exp="f.aruka_before"] → [emb exp="f.san"]（[emb exp="f.aruka_si
   }
   function go(to) { $w.remove(); $(".aruka_sysbtn").show(); TYRANO.kag.ftag.startTag("jump", { target: to }); }
   $w.on("click contextmenu mousedown touchstart keydown", function (e) { e.stopPropagation(); });
-  $w.find("span").click(function () { var to = $(this).attr("data-to"); set(to ? parseInt(to) : n + parseInt($(this).attr("data-d"))); });
+  aruka_press($w.find("span"), function () { var to = $(this).attr("data-to"); set(to ? parseInt(to) : n + parseInt($(this).attr("data-d"))); });
   $w.find("input").on("input change", function () { set(parseInt($(this).val())); });
-  $w.find(".go").click(function () { TYRANO.kag.stat.f.aruka_pick = n; go(ok); });
-  if (cancel) $w.find(".no").click(function () { go(cancel); }); else $w.find(".no").remove();
+  aruka_press($w.find(".go"), function () { TYRANO.kag.stat.f.aruka_pick = n; go(ok); });
+  if (cancel) aruka_press($w.find(".no"), function () { go(cancel); }); else $w.find(".no").remove();
   $(".aruka_gold").remove(); $(".aruka_sysbtn").hide(); set(n); $(".tyrano_base").append($w);
 })();
 [endscript]
@@ -311,7 +311,7 @@ window.aruka_san_timer = setInterval(function () {
 ; ---- メニューの「エンディング一覧」用 ----
 [loadjs storage="aruka_endings.js"]
 ; ---- 効果音（中身は data/others/aruka_sound.js） ----
-[loadjs storage="aruka_sound.js"]
+[loadjs storage="aruka_sound.js"][loadjs storage="aruka_play.js"]
 
 ; ---- 場面用のBGM（同じ曲が流れていれば何もしない）----
 [macro name="bgm_mad"]
@@ -347,6 +347,15 @@ window.aruka_san_timer = setInterval(function () {
 [macro name="sabaku_out"]
 [bgm_normal]
 [bg storage="home.jpg" time="700"]
+[endmacro]
+
+; ---- 登場の準備：まだ見えない状態で立たせておく。次の [zanzou mode="in"] で、移動しながら現れる ----
+[macro name="chara_ready"]
+[iscript]
+$("#aruka_ready").remove();
+$("head").append('<style id="aruka_ready">.' + mp.name + '.tyrano_chara { visibility: hidden !important; }</style>');
+[endscript]
+[chara_show name="%name" time="0"]
 [endmacro]
 
 [return]
