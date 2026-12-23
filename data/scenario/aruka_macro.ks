@@ -113,7 +113,7 @@ if (rk == "crit" && mp.perk == "fire") f.aruka_bonus = 20;
 if (rk == "crit" && mp.perk == "steel") f.aruka_guard = true;
 if (rk == "crit" && mp.perk == "truth") dl = 100;
 f.san = Math.max(0, Math.min(100, f.san + dl));
-f.aruka_next = rk == "crit" ? (mp.cri || mp.ok) : rk == "fumble" ? (mp.fum || mp.ng) : f.san <= 0 ? (sf.aruka_angel0 === true ? "*end12" : "*angel_zero") : rk == "ok" ? mp.ok : mp.ng;
+f.aruka_next = rk == "crit" ? (mp.cri || mp.ok) : rk == "fumble" ? (mp.fum || mp.ng) : f.san <= 0 ? (f.aruka_angel0 === true ? "*end12" : "*angel_zero") : rk == "ok" ? mp.ok : mp.ng;
 f.aruka_msg = { crit: "クリティカル！　" + mp.crit, ok: "成功！", ng: "失敗……", fumble: "ファンブル！　" + mp.fumble }[rk];
 var df = f.san - f.aruka_before;
 f.aruka_sign = (df > 0 ? "+" : df < 0 ? "−" : "±") + Math.abs(df) + extra;
@@ -422,9 +422,9 @@ $(".fx_walk").removeClass("fx_walk");
 [endmacro]
 
 ; ---- 天使の救済：SAN値が0になったら、最初の1回だけ「正気喪失」の代わりに助けてくれる。SAN値の説明役 ----
-; 動きは data/others/aruka_angel.js。見たかどうかは sf.aruka_angel0 に残る（エンディング一覧のリセットで、また出るようになる）
+; 動きは data/others/aruka_angel.js。見たかどうかは f.aruka_angel0 に残る（「はじめから」を選ぶと、また出るようになる。セーブデータごとに覚えている）
 [macro name="win_check"]
-[if exp="f.san <= 0 && sf.aruka_angel0 !== true"]
+[if exp="f.san <= 0 && f.aruka_angel0 !== true"]
 [angel_scene]
 [endif]
 [win_system]
@@ -460,17 +460,19 @@ aruka_angel("gauge_end");
 [endscript]
 「でも、とても低いときや、とても高いときにしか見えない道もあるんですよ」[p]
 「それでは、特別に……えいっ！」[p]
-[eval exp="f.aruka_low = f.san; f.san = Math.min(100, f.san + 50); f.cp_san = f.san; sf.aruka_angel0 = true"]
+[eval exp="f.aruka_low = f.san; f.san = 100; f.cp_san = 100; f.aruka_angel0 = true"]
 [iscript]
 aruka_angel("heal");
 [endscript]
 [wait time="1600"]
 #
-SAN値が50回復しました！（[emb exp="f.aruka_low"] → [emb exp="f.san"]）[p]
+SAN値が全回復しました！（[emb exp="f.aruka_low"] → [emb exp="f.san"]）[p]
 #アルカ
 「すごい……！　なんだか、元気が出てきた！」[p]
 #天使
-「助けられるのは、この一度きり。お父さんに、お薬を届けてあげてくださいね」[p]
+「わたしが助けられるのは、1回のおつかいで一度だけです」[p]
+「次からは、やり直すたびにSAN値が減っていきます。0になったら、そこでおしまいですよ」[p]
+「お父さんに、お薬を届けてあげてくださいね」[p]
 [iscript]
 aruka_angel("leave");
 [endscript]

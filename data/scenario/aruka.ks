@@ -85,7 +85,7 @@
 ; SCENE 01｜お父さんのために
 [chara_show name="aruka"]
 [chara_show name="papa" face="default"]
-[eval exp="f.san = 60"]
+[eval exp="f.san = 60; f.aruka_angel0 = false; f.aruka_cost = 0"]
 [eval exp="f.aruka_hud = true; f.aruka_bonus = 0; f.aruka_guard = false; f.aruka_pick = 0"]
 [eval exp="f.aruka_dice = 0"]
 #
@@ -182,7 +182,7 @@ SELECT 01：どこに行く？[r]
 *end02
 [cm]
 [win_talk]
-[bgm_normal]
+[bgm_pharmacy]
 ; BAD END 02｜父より課金
 [bg storage="conbini.jpg" time="500"]
 #アルカ
@@ -581,7 +581,7 @@ DICE ROLL 04：SANチェック[r]
 お薬のことを覚えている者は、もう誰もいませんでした。[p]
 [cm]
 [end_screen type="BAD END 11" title="猫の集会" color="0xd9706a"]
-[glink color="aruka_choice" size="24" width="360" x="260" y="430" text="やり直す（SAN値−10）" target="*retry_cost"]
+[glink color="aruka_choice" size="24" width="360" x="260" y="430" text="やり直す（SAN値−20）" target="*retry_cost" exp="f.aruka_cost = 20"]
 [glink color="aruka_choice" size="24" width="360" x="660" y="430" text="最初からプレイ" target="*start"]
 [glink color="aruka_choice" size="24" width="360" x="460" y="508" text="タイトルへ" target="*to_title"]
 [s]
@@ -1206,8 +1206,8 @@ SELECT 05：どのお薬を買う？[r]
 
 *retry_cost
 ; ---- 悪いエンドからのやり直し：時間を巻き戻す代償にSAN値−10。0になったら正気喪失 ----
-[eval exp="f.cp_san = Math.max(0, f.cp_san - 10)"]
-[jump target="&sf.aruka_angel0===true?'*end12':'*retry'" cond="f.cp_san <= 0"]
+[eval exp="f.cp_san = Math.max(0, f.cp_san - (f.aruka_cost || 10)); f.aruka_cost = 0"]
+[jump target="&f.aruka_angel0===true?'*end12':'*retry'" cond="f.cp_san <= 0"]
 [jump target="*retry"]
 
 *retry
@@ -1226,5 +1226,5 @@ SELECT 05：どのお薬を買う？[r]
 *retry_now
 ; ---- ダイスの失敗からのやり直し：SAN値はダイスのときにもう減っているので、いまの値のまま戻る ----
 [eval exp="f.cp_san = f.san; f.cp_guard = f.aruka_guard"]
-[jump target="&sf.aruka_angel0===true?'*end12':'*retry'" cond="f.cp_san <= 0"]
+[jump target="&f.aruka_angel0===true?'*end12':'*retry'" cond="f.cp_san <= 0"]
 [jump target="*retry"]

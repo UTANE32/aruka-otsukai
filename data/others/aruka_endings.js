@@ -124,7 +124,7 @@ aruka_press($('<div class="aruka_reset">記録をリセット</div>').appendTo($
     return;
   }
   var kag = TYRANO.kag;
-  kag.variable.sf.aruka_ends = {}; kag.variable.sf.aruka_gold = false; kag.variable.sf.aruka_angel0 = false; kag.saveSystemVariable();
+  kag.variable.sf.aruka_ends = {}; kag.variable.sf.aruka_gold = false; kag.saveSystemVariable();
   window.aruka_show_endings($parent, onclose);
 });
 // 一覧の外側や余白のクリックが、後ろの画面に届かないようにする
