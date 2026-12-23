@@ -31,7 +31,7 @@
     return cache[name];
   }
   // 初めて鳴る音が遅れないように、少しずつ先に読み込んでおく
-  var ALL = "dodge brake bell dice_stop crit fumble jump open close time chime meow meow2 meow3 sparkle gulp shake flash smoke run door end_bad end_good end_dark end_normal cats purr tummy snap grow sleep coin bark bark2 thunder space rain".split(" ");
+  var ALL = "dodge brake bell dice_stop crit fumble jump open close time chime meow meow2 meow3 sparkle gulp shake flash smoke run door end_bad end_good end_dark end_normal cats purr tummy snap grow sleep coin bark bark2 thunder space rain timestop timego heal".split(" ");
   function preload() { if (ALL.length) get("se_" + ALL.shift()); }
   function play(names) {
     if (!ON || !kag() || !kag().tmp.ready_audio || kag().stat.is_skip === true) return;

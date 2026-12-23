@@ -328,7 +328,7 @@ window.aruka_san_timer = setInterval(function () {
 ; ---- メニューの「エンディング一覧」用 ----
 [loadjs storage="aruka_endings.js"]
 ; ---- 効果音（中身は data/others/aruka_sound.js） ----
-[loadjs storage="aruka_smooth.js"][loadjs storage="aruka_sound.js"][loadjs storage="aruka_play.js"][loadjs storage="aruka_code.js"][loadjs storage="aruka_fly.js"]
+[loadjs storage="aruka_smooth.js"][loadjs storage="aruka_sound.js"][loadjs storage="aruka_play.js"][loadjs storage="aruka_code.js"][loadjs storage="aruka_fly.js"][loadjs storage="aruka_angel.js"]
 
 ; ---- 場面用のBGM（同じ曲が流れていれば何もしない）----
 [macro name="bgm_mad"]
@@ -419,6 +419,69 @@ $(".fx_walk").removeClass("fx_walk");
 [macro name="go_home_bg"]
 [go_walk]
 [bg storage="home.jpg" time="600"]
+[endmacro]
+
+; ---- 天使の救済：SAN値が20以下でチェックポイント（選択肢・ダイス）に来たら、一度だけ助けてくれる。SAN値の説明役 ----
+; 動きは data/others/aruka_angel.js。見たかどうかは sf.aruka_angel に残る（エンディング一覧のリセットで、また出るようになる）
+[macro name="win_check"]
+[if exp="f.san <= 20 && sf.aruka_angel !== true"]
+[angel_scene]
+[endif]
+[win_system]
+[endmacro]
+[macro name="angel_scene"]
+[win_talk]
+[eval exp="f.aruka_song = TYRANO.kag.stat.current_bgm"]
+[iscript]
+aruka_angel("stop");
+[endscript]
+[wait time="1300"]
+#
+その瞬間、時間が止まりました。[p]
+#アルカ
+「えっ……なにこれ、止まってる！？」[p]
+[playbgm storage="aruka_angel.ogg" fadein="true" time="800"]
+[iscript]
+aruka_angel("come");
+[endscript]
+[wait time="2000"]
+#天使
+「だいじょうぶ、こわがらないで。わたしは、おつかいの天使です」[p]
+「アルカちゃんの心が限界みたいなので、時間を止めて会いに来ました」[p]
+[iscript]
+aruka_angel("gauge");
+[endscript]
+「左上を見てください。これがSAN値。アルカちゃんの、心の元気です」[p]
+「ダイスは、出た目がSAN値以下なら成功。だから、減るほど成功しにくくなります」[p]
+「ダイスに失敗したり、悪いエンドからやり直したりすると、減ってしまいます」[p]
+「0になると『正気喪失』。そこで、おつかいは終わりです」[p]
+[iscript]
+aruka_angel("gauge_end");
+[endscript]
+「でも、とても低いときや、とても高いときにしか見えない道もあるんですよ」[p]
+「それでは、特別に……えいっ！」[p]
+[eval exp="f.aruka_low = f.san; f.san = Math.min(100, f.san + 50); f.cp_san = f.san; sf.aruka_angel = true"]
+[iscript]
+aruka_angel("heal");
+[endscript]
+[wait time="1600"]
+#
+SAN値が50回復しました！（[emb exp="f.aruka_low"] → [emb exp="f.san"]）[p]
+#アルカ
+「すごい……！　なんだか、元気が出てきた！」[p]
+#天使
+「助けられるのは、この一度きり。お父さんに、お薬を届けてあげてくださいね」[p]
+[iscript]
+aruka_angel("leave");
+[endscript]
+[wait time="1300"]
+[iscript]
+aruka_angel("go");
+[endscript]
+[wait time="700"]
+[playbgm storage="&f.aruka_song || 'aruka_normal.ogg'" fadein="true" time="600"]
+#
+[cm]
 [endmacro]
 
 [return]

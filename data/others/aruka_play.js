@@ -45,7 +45,7 @@
     var k = kag(); if (!k || !k.stat || !k.stat.f || !$(".tyrano_base").length) return;
     if (k.stat.f.aruka_hud === false) { setAuto(false); skip = false; }                // タイトルに戻ったら切る
     var dice = $(".dice_ui").length > 0;
-    if (!skip || dice || hold(k)) k.stat.is_skip = false;
+    if (!skip || dice || hold(k) || $(".aruka_frozen").length) k.stat.is_skip = false;   // 天使の説明は飛ばさず、1つずつ読んでもらう
     else { k.stat.is_skip = true; if (waiting(k)) tap(); }
     // スキップ中でも、ダイスの結果は少しだけ見せてから進む
     if (skip && dice && !hold(k) && waiting(k)) { if (!result) result = Date.now(); else if (Date.now() - result > 1100) { result = 0; tap(); } } else result = 0;

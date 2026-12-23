@@ -7,7 +7,7 @@
   if (window.aruka_smooth) return;
   window.aruka_smooth = true;
   var FIRST = ["image/ui/message_window.png", "image/ui/message_frame_notab.png", "image/ui/btn_menu.png", "bgimage/title_bg.jpg", "image/ui/title_logo.png", "bgimage/home.jpg", "fgimage/chara/aruka/normal.png", "fgimage/chara/papa/normal.png", "image/ui/dice_panel.png", "image/ui/dice_success.png", "image/ui/dice_fail.png", "bgimage/home_front.jpg", "image/ui/end_overlay.png"];
-  var REST = ["bgimage/road.jpg", "fgimage/chara/obaasan/normal.png", "fgimage/chara/couple/normal.png", "fgimage/chara/neko/normal.png", "fgimage/chara/neko/second.png", "bgimage/pharmacy.jpg", "fgimage/chara/yakuzaishi/normal.png", "bgimage/ambulance.jpg", "bgimage/conbini.jpg", "bgimage/maou.jpg", "bgimage/pharmacy_near.jpg", "bgimage/sky.jpg", "bgimage/space.jpg", "bgimage/toilet.jpg", "bgimage/world.jpg", "fgimage/chara/papa/longhair.png", "fgimage/chara/papa/pome.png", "fgimage/chara/papa/young.png", "image/ui/btn_menu_hover.png", "image/ui/dice_cheat.png", "image/ui/dice_crit.png", "image/ui/dice_fumble.png", "image/ui/dice_panel_gold.png", "image/ui/futon.png", "image/ui/gold_card.png", "image/ui/gold_die.png", "image/ui/manju.png", "image/ui/menu_overlay.png", "image/ui/rakuda.png", "image/ui/siren_light.png", "image/ui/system_bg.png"];
+  var REST = ["bgimage/road.jpg", "fgimage/chara/obaasan/normal.png", "fgimage/chara/couple/normal.png", "fgimage/chara/neko/normal.png", "fgimage/chara/neko/second.png", "bgimage/pharmacy.jpg", "fgimage/chara/yakuzaishi/normal.png", "bgimage/ambulance.jpg", "bgimage/conbini.jpg", "bgimage/maou.jpg", "bgimage/pharmacy_near.jpg", "bgimage/sky.jpg", "bgimage/space.jpg", "bgimage/toilet.jpg", "bgimage/world.jpg", "fgimage/chara/papa/longhair.png", "fgimage/chara/papa/pome.png", "fgimage/chara/papa/young.png", "image/ui/btn_menu_hover.png", "image/ui/dice_cheat.png", "image/ui/dice_crit.png", "image/ui/dice_fumble.png", "image/ui/dice_panel_gold.png", "image/ui/futon.png", "image/ui/gold_card.png", "image/ui/gold_die.png", "image/ui/manju.png", "image/ui/menu_overlay.png", "image/ui/rakuda.png", "image/ui/siren_light.png", "image/ui/system_bg.png", "fgimage/chara/tenshi/normal.png"];
   var keep = window.aruka_keep = [], kag = TYRANO.kag, tags = kag.ftag.master_tag;
 
   // ---- 1. 先読み。keep に持っておくと、ブラウザが忘れずにすぐ出せる ----
@@ -169,7 +169,7 @@
     $s.on("touchstart touchend mousedown mouseup click", function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); });
     // 終わったことを見せてから、表示とセーブ画面を同時に閉じる
     function end(text, ok) {
-      if (over) return; over = true; clearTimeout(t); $menu.removeAttr("data-html2canvas-ignore"); $s.addClass("done").children().text(text);
+      if (over) return; over = true; clearTimeout(t); $menu.removeAttr("data-html2canvas-ignore"); $s.addClass("done").toggleClass("ng", !ok).children().text(text);
       setTimeout(function () { if (ok && $(".aruka_sys_save").length) $menu.hide().empty(); $s.remove(); }, ok ? 700 : 1600);
     }
     $menu.attr("data-html2canvas-ignore", "true");   // セーブ画面は開いたまま撮影するので、サムネイルには写らないようにする
