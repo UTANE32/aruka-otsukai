@@ -79,8 +79,8 @@ var __tyrano_key_config = {
     "mouse" : {
         "right" : "hidemessage", //右クリックの動作
         "center": "menu", //センターボタンをクリック
-        "wheel_up" : "backlog", // ホイールをアップした時の動作
-        "wheel_down" : "next" //ホイールをダウンした時の動作
+        "wheel_up" : "", // スクロールしただけでログが開かないように、何もしない（元は "backlog"）// ホイールをアップした時の動作
+        "wheel_down" : "" // ページを動かそうとして話が進まないように、何もしない（元は "next"）//ホイールをダウンした時の動作
     },
     
     //ジェスチャー
