@@ -582,7 +582,8 @@
     "その、なんだ……父さんは、値段なんか見てないからな": "Well, uh... just so you know, I never even looked at the price.",
     "覚醒した頭脳が生んだ奇跡の薬。レシピは、本人が忘れたため失われた。": "A miracle drug from an awakened mind. The recipe has been lost, because she forgot it.",
     "なんかこう、シャッてやってギュッてしたの": "I just kinda went “swish” and then “squish.”",
-    "おまえが、その……元気なら、父さんはそれでいいんだ": "As long as you're, uh... doing well, that's all I need."
+    "おまえが、その……元気なら、父さんはそれでいいんだ": "As long as you're, uh... doing well, that's all I need.",
+    "遊んでくれてありがとう！　気に入ったら、アルカちゃんのラムネ代をどうぞ": "Thanks for playing! If you liked it, buy Aruka a fizzy candy"
   };
 
   // 数字などが入って変わる文。[日本語の形, 英語の形]

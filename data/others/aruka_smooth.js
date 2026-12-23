@@ -34,27 +34,34 @@
 
   // ---- 2. 曲と効果音 ----
   // ・同じ曲が流れているあいだは、何度 [playbgm] が来ても流したままにする（iPhone では拡張子が .m4a に変わるので、拡張子を外して比べる）
-  // ・違う曲に変わるときは、前の曲をすっと消し、画面の切り替えが終わってから次の曲を始める
+  // ・違う曲に変わるときは、画面の切り替えが終わるまで前の曲を流し、次の曲と重ねながら入れかえる
   // ・前に流した曲に戻るときは、止めたところの続きから流す（「はじめから」を選んだときは最初から）
   // ・鳴り始めるのを待たずに、ゲームは先へ進める
-  var play0 = tags.playbgm.start, stop0 = tags.stopbgm.start, song = "", places = {}, turn = null, bgUntil = 0, hold = false;
+  var play0 = tags.playbgm.start, stop0 = tags.stopbgm.start, song = "", playing = "", places = {}, turn = null, bgUntil = 0, hold = false;
   function base(f) { return String(f || "").replace(/^.*\//, "").replace(/\.\w+$/, ""); }
   function howl() { return kag.tmp.map_bgm && kag.tmp.map_bgm[0]; }
   function live() { var h = howl(); return !!h && h.playing() && !h.aruka_out; }
-  function leave() {   // いまの曲を、続きの場所を覚えてから消す
+  function mark(h) { var at = h.seek(); if (playing && typeof at == "number") places[playing] = at; }   // 続きの場所を覚える
+  function out(h, ms) { h.aruka_out = true; h.fade(h.volume(), 0, ms); setTimeout(function () { h.unload(); }, ms + 60); }
+  function leave() {   // いまの曲を、続きの場所を覚えてから消す（エンド画面用）
     var h = howl(); turn = null;
-    if (live()) { var at = h.seek(); if (song && typeof at == "number") places[song] = at; h.aruka_out = true; h.fade(h.volume(), 0, 260); setTimeout(function () { if (h.aruka_out) h.stop(); }, 280); }
-    song = "";
+    if (live()) { mark(h); delete kag.tmp.map_bgm[0]; out(h, 260); }
+    song = playing = "";
   }
   function sound(pm, se) {   // 本体の再生処理。鳴ったときに本体が画面のタップを受け付け直す動きは止めておく（よけいに1つ進むため）
     var k = Object.create(kag); k.layer = Object.create(kag.layer); k.layer.showEventLayer = function () {};
     var t = Object.create(tags.playbgm); t.kag = k; pm.stop = "true"; tags.playbgm.play.call(t, pm);
     if (!se && kag.stat.current_bgm_html5 === undefined) kag.stat.current_bgm_html5 = "false";
   }
-  function begin() {   // 天使の曲だけは、いつも出だしから鳴らす
-    var a = turn, at = a.name == "aruka_angel" ? 0 : places[a.name]; turn = null; sound(a.pm);
+  function begin() {   // 前の曲を消しながら、次の曲を重ねて始める（あいだに無音を作らない）。天使の曲だけは、いつも出だしから鳴らす
+    var a = turn, at = a.name == "aruka_angel" ? 0 : places[a.name], old = live() ? howl() : null; turn = null;
+    if (old) { mark(old); old.aruka_out = true; delete kag.tmp.map_bgm[0]; }   // 本体に渡すと、すぐ止められてしまうので外しておく
+    playing = a.name; sound(a.pm);
     kag.stat.current_bgm = a.name + ".ogg";   // どのブラウザで作ったセーブでも同じ書き方にする
-    var h = howl(); if (h && at > 0.5) h.once("play", function () { if (h === howl()) h.seek(at); });
+    var h = howl(), done = false;
+    function swap() { if (old && !done) { done = true; out(old, a.name == "aruka_angel" ? 300 : 700); } }
+    if (h) h.once("play", function () { swap(); if (at > 0.5 && h === howl()) h.seek(at); });
+    setTimeout(swap, 2000);   // 次の曲が鳴らなくても、前の曲は必ず消す
   }
   setInterval(function () {
     if (!turn) return;
@@ -68,8 +75,9 @@
     if (se) { if (!go) return play0.call(this, pm); sound(pm, true); }
     else {
       var name = base(pm.storage);
-      if (!(name == song && (turn || live()))) {
-        var first = !howl(); leave(); song = name; pm.stop = "true"; turn = { name: name, pm: pm, t: Date.now() };
+      if (name == playing && live()) { turn = null; song = name; }      // 変わる前に元の曲へ戻った
+      else if (!(turn && turn.name == name)) {
+        var first = !howl() && !kag.aruka_bgm_once; kag.aruka_bgm_once = true; song = name; pm.stop = "true"; turn = { name: name, pm: pm, t: Date.now() };
         if (first) begin();       // いちばん最初の曲は、画面をタップした流れのまま鳴らす（あとから鳴らすと止めるブラウザがある）
       }
       kag.stat.current_bgm = name + ".ogg";
@@ -77,7 +85,7 @@
     if (go) { kag.layer.showEventLayer(); kag.ftag.nextOrder(); }
   };
   tags.stopbgm.start = function (pm) {
-    if (pm.target == "bgm") { if (hold) { if (pm.stop == "false") kag.ftag.nextOrder(); return; } turn = null; song = ""; }
+    if (pm.target == "bgm") { if (hold) { if (pm.stop == "false") kag.ftag.nextOrder(); return; } turn = null; song = playing = ""; }
     return stop0.apply(this, arguments);
   };
   window.aruka_bgm_rest = leave;                                 // エンド画面で、曲をいったん休ませる

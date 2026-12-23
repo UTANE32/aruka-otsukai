@@ -131,3 +131,10 @@ aruka_press($('<div class="aruka_reset">記録をリセット</div>').appendTo($
 aruka_press($w, function () {});
 $parent.append($w);
 };
+
+/* 投げ銭のお願い：itch.io版だけ（ZIPの index.html にある window.aruka_itch が目印）。エンド14の画面の下に、小さく出す */
+if (window.aruka_itch && !window.aruka_tip) window.aruka_tip = setInterval(function () {
+  var $t = $("p.end_ui").filter(function () { return /^(後日談|EPILOGUE) 14$/.test($(this).text().replace(/\u00a0/g, " ")); });
+  if (!$t.length || $(".aruka_tip").length) return;
+  $('<div class="end_ui aruka_tip"></div>').text("遊んでくれてありがとう！　気に入ったら、アルカちゃんのラムネ代をどうぞ").appendTo($t.first().parent());
+}, 150);

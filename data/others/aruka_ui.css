@@ -545,3 +545,7 @@ html.remodal-is-locked .aruka_sys_menu { visibility: hidden; }
 .aruka_san.look, .aruka_san.heal { z-index: 99999985; transform-origin: 0 0; animation: angel_look 1s ease-in-out infinite; box-shadow: 0 0 0 5px rgba(255, 228, 140, 0.95), 0 0 26px rgba(255, 215, 90, 1) !important; }
 @keyframes angel_look { 0%, 100% { transform: scale(1.22); } 50% { transform: scale(1.32); } }
 .aruka_angel_spark { position: absolute; width: 22px; height: 22px; z-index: 99999986; border-radius: 50%; pointer-events: none; background: radial-gradient(#FFFFFF, #FFE48F 45%, rgba(255, 215, 90, 0) 72%); transition: transform 0.8s cubic-bezier(0.5, 0, 0.6, 1), opacity 0.8s; }
+
+/* 投げ銭のお願い（itch.io版のエンド14だけ） */
+.aruka_tip { position: absolute; left: 0; width: 1280px; top: 533px; z-index: 50; text-align: center; font-family: ArukaMaru, sans-serif; font-size: 18px; font-weight: bold; color: #D9706A; animation: aruka_tip 0.8s 0.6s both; pointer-events: none; }
+@keyframes aruka_tip { from { opacity: 0; } to { opacity: 1; } }

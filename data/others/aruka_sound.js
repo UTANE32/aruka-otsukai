@@ -84,7 +84,7 @@
     if (siren !== last.siren) { loop("se_siren", siren); last.siren = siren; }
     // こころ値が低いと、いつもの曲が少しずつ低く、遅くなる
     var b = k.tmp.map_bgm && k.tmp.map_bgm[0], san = k.stat.f.san;
-    if (b && b.rate) { var r = (/aruka_normal/.test(k.stat.current_bgm || "") && k.stat.f.aruka_hud !== false && san <= 30) ? (san <= 15 ? 0.8 : 0.9) : 1; if (b.rate() !== r) b.rate(r); }
+    if (b && b.rate && !(window.aruka_bgm && aruka_bgm().waiting)) { var r = (/aruka_normal/.test(k.stat.current_bgm || "") && k.stat.f.aruka_hud !== false && san <= 30) ? (san <= 15 ? 0.8 : 0.9) : 1; if (b.rate() !== r) b.rate(r); }
     // エンド画面
     var e = $(".end_ui").map(function () { return $(this).text(); }).get().join(" ").replace(/\u00a0/g, " ");
     if (!$(".end_ui").length) left = false;
