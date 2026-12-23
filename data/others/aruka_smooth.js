@@ -35,17 +35,16 @@
   // ---- 2. 曲と効果音 ----
   // ・同じ曲が流れているあいだは、何度 [playbgm] が来ても流したままにする（iPhone では拡張子が .m4a に変わるので、拡張子を外して比べる）
   // ・違う曲に変わるときは、画面の切り替えが終わるまで前の曲を流し、次の曲と重ねながら入れかえる
-  // ・前に流した曲に戻るときは、止めたところの続きから流す（「はじめから」を選んだときは最初から）
+  // ・曲が変わったら、いつも最初から流す
   // ・鳴り始めるのを待たずに、ゲームは先へ進める
-  var play0 = tags.playbgm.start, stop0 = tags.stopbgm.start, song = "", playing = "", places = {}, turn = null, bgUntil = 0, hold = false;
+  var play0 = tags.playbgm.start, stop0 = tags.stopbgm.start, song = "", playing = "", turn = null, bgUntil = 0, hold = false;
   function base(f) { return String(f || "").replace(/^.*\//, "").replace(/\.\w+$/, ""); }
   function howl() { return kag.tmp.map_bgm && kag.tmp.map_bgm[0]; }
   function live() { var h = howl(); return !!h && h.playing() && !h.aruka_out; }
-  function mark(h) { var at = h.seek(); if (playing && typeof at == "number") places[playing] = at; }   // 続きの場所を覚える
   function out(h, ms) { h.aruka_out = true; h.fade(h.volume(), 0, ms); setTimeout(function () { h.unload(); }, ms + 60); }
-  function leave() {   // いまの曲を、続きの場所を覚えてから消す（エンド画面用）
+  function leave() {   // いまの曲を消す（エンド画面用）
     var h = howl(); turn = null;
-    if (live()) { mark(h); delete kag.tmp.map_bgm[0]; out(h, 260); }
+    if (live()) { delete kag.tmp.map_bgm[0]; out(h, 260); }
     song = playing = "";
   }
   function sound(pm, se) {   // 本体の再生処理。鳴ったときに本体が画面のタップを受け付け直す動きは止めておく（よけいに1つ進むため）
@@ -53,14 +52,14 @@
     var t = Object.create(tags.playbgm); t.kag = k; pm.stop = "true"; tags.playbgm.play.call(t, pm);
     if (!se && kag.stat.current_bgm_html5 === undefined) kag.stat.current_bgm_html5 = "false";
   }
-  function begin() {   // 前の曲を消しながら、次の曲を重ねて始める（あいだに無音を作らない）。天使の曲だけは、いつも出だしから鳴らす
-    var a = turn, at = a.name == "aruka_angel" ? 0 : places[a.name], old = live() ? howl() : null; turn = null;
-    if (old) { mark(old); old.aruka_out = true; delete kag.tmp.map_bgm[0]; }   // 本体に渡すと、すぐ止められてしまうので外しておく
-    playing = a.name; sound(a.pm);
+  function begin() {   // 前の曲を消しながら、次の曲を重ねて始める（あいだに無音を作らない）
+    var a = turn, old = live() ? howl() : null; turn = null;
+    if (old) { old.aruka_out = true; delete kag.tmp.map_bgm[0]; }   // 本体に渡すと、すぐ止められてしまうので外しておく
+    playing = a.name; a.pm.time = "60"; sound(a.pm);   // 出だしの音が隠れないように、すぐ普通の大きさにする
     kag.stat.current_bgm = a.name + ".ogg";   // どのブラウザで作ったセーブでも同じ書き方にする
     var h = howl(), done = false;
-    function swap() { if (old && !done) { done = true; out(old, a.name == "aruka_angel" ? 300 : 700); } }
-    if (h) h.once("play", function () { swap(); if (at > 0.5 && h === howl()) h.seek(at); });
+    function swap() { if (old && !done) { done = true; out(old, a.name == "aruka_angel" ? 300 : 450); } }
+    if (h) h.once("play", function () { swap(); });
     setTimeout(swap, 2000);   // 次の曲が鳴らなくても、前の曲は必ず消す
   }
   setInterval(function () {
@@ -220,7 +219,7 @@
   tags.jump.start = function (pm) {
     var me = this, to = String(pm.target || ""), title = to == "*to_title" || to == "*title";
     if (!(title || to == "*start" || (to == "*true" && kag.stat.current_scenario == "aruka_title.ks")) || !kag.tmp.ready_audio || $(".aruka_curtain").length) return jump0.apply(this, arguments);
-    if (to == "*start") places = {};
+   
     curtain(function () { jump0.call(me, pm); }, title);
   };
 
