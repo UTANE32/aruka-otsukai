@@ -142,8 +142,15 @@
     opening = 0; finish(); stopDice = false; if (window.aruka_skip) window.aruka_skip(false);
     hold = !!(d && d.stat && song && base(d.stat.current_bgm) == song && live()); setTimeout(function () { hold = false; }, 600);   // 同じ曲のセーブなら、流したまま
     if (d && d.stat && d.stat.is_wait) { d.stat.is_wait = false; d.stat.is_strong_stop = false; o = $.extend({}, o, { auto_next: "yes" }); }
+    // 文字が出ている途中のセーブ：残りの文字を全部出して、次のタップ待ちまで進める（そのままだと、何を押しても進まない）
+    var typing = !!(d && d.stat && d.stat.is_adding_text === true && d.stat.is_strong_stop !== true && d.stat.is_wait !== true);
     if (d && d.stat) { d.stat.is_click_text = false; d.stat.is_adding_text = false; d.stat.is_nowait = false; }
     var atChoice = d && d.stat && d.stat.is_strong_stop === true, r = load1.call(this, d, o);
+    if (typing) { var stat = kag.stat; setTimeout(function () {
+      var a = kag.ftag.array_tag && kag.ftag.array_tag[kag.ftag.current_order_index], st = kag.stat;
+      if (st !== stat || st.is_adding_text || st.is_strong_stop || !a || !/^(text|emb)$/.test(a.name)) return;   // もう進んでいたら、何もしない
+      $(".message_inner .current_span span").css({ opacity: 1, visibility: "visible" }); kag.ftag.nextOrder();
+    }, 500); }
     setTimeout(function () {
       var st = kag.stat;
       if (atChoice && st.is_strong_stop && !st.is_wait && st.current_scenario == "aruka.ks" && st.f.cp_label && !$(".glink_button, .aruka_gold, .end_ui").length)
@@ -214,7 +221,7 @@
   var down = null;
   function choose(g) {
     // エンド画面の「タイトルへ」は、メニューと同じように確認してから戻る
-    if ($(g).text() == "タイトルへ" && $(".end_ui").length && !g.aruka_yes) {
+    if (/^(タイトルへ|Title Screen)$/.test($(g).text()) && $(".end_ui").length && !g.aruka_yes) {
       $(g).removeClass("aruka_down"); if (busy()) return;
       $.confirm("タイトルに戻りますか？<small>見つけたエンドは記録されています</small>", function () {
         if (!g.isConnected) return;

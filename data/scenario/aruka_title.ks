@@ -3,6 +3,8 @@
 ; first.ks からジャンプしてくる。「はじめから」で aruka.ks の *start へ。
 
 *title
+; ---- 日本語／英語の切り替え（英文も data/others/aruka_lang.js に入っている）。最初の画面から使うので、いちばん先に読み込む ----
+[loadjs storage="aruka_lang.js"]
 ; ---- 「タップしてはじめる」：タイトルより先に出して、裏でタイトルを準備する ----
 ; ブラウザは一度触られるまで音を鳴らせないので、最初に1回だけタップしてもらい、そこで曲を鳴らし始める（見た目は aruka_ui.css の .aruka_tap）
 [iscript]
@@ -78,7 +80,7 @@ tf.aruka_open = (base >= 13);
 [endscript]
 [ptext layer="1" name="title_count" x="0" y="678" width="1280" align="center" size="20" bold="bold" face="ArukaMaru" color="0xd9706a" text="&'見つけたエンド　' + tf.aruka_count + ' / 23' + (sf.aruka_gold ? '　　★金のダイス' : '')"]
 ; ---- 右下のバージョン表示。更新したら、下の text の数字を変える（小さな修正 1.1.1／機能の追加 1.2.0） ----
-[ptext layer="1" name="title_count" x="1040" y="680" width="222" align="right" size="18" bold="bold" face="ArukaMaru" color="0xb0766c" text="Ver. 1.6.0"]
+[ptext layer="1" name="title_count" x="1040" y="680" width="222" align="right" size="18" bold="bold" face="ArukaMaru" color="0xb0766c" text="Ver. 1.7.0"]
 
 *buttons
 [if exp="tf.aruka_open"]

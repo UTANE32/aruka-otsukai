@@ -107,7 +107,7 @@ $.each(list, function (i, e) {
     $t.append($("<b></b>").text("？？？"));
     aruka_press($('<span class="aruka_hint">ヒント</span>').appendTo($c), function (ev) {
       ev.stopPropagation(); $c.addClass("hinted"); // 改行は「、」の後だけで起きるように、区切りごとに分けて入れる
-      var $i = $("<i></i>"); $.each(e[3].match(/[^、。]+[、。]?/g), function (k, w) { $i.append($('<span style="display:inline-block"></span>').text(w)); });
+      var $i = $("<i></i>"); $.each((window.aruka_lang ? aruka_lang.tr(e[3]) : e[3]).match(/[^、。]+[、。]?/g), function (k, w) { $i.append($('<span style="display:inline-block"></span>').text(w)); });
       $t.empty().append($i); $(this).remove();
     });
   }

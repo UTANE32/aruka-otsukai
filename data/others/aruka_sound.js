@@ -62,13 +62,13 @@
     setTimeout(function () { if (turn == hushed) jingle(txt); }, 420);   // エンド画面が出そろってから鳴らす
   }
   function jingle(txt) {
-    play(/NORMAL/.test(txt) ? "se_end_normal" : /狂気|END\s*(12|18|19)/.test(txt) ? "se_end_dark" : /BAD/.test(txt) ? "se_end_bad" : "se_end_good");
+    play(/NORMAL/.test(txt) ? "se_end_normal" : /狂気|MADNESS|END\s*(12|18|19)/.test(txt) ? "se_end_dark" : /BAD/.test(txt) ? "se_end_bad" : "se_end_good");
   }
   function watch() {
     var k = kag(); if (!k || !k.stat || !k.stat.f || !window.$) return;
     if (ON && k.tmp.ready_audio) preload();
     // セリフ
-    var t = $(".message0_fore .message_inner").text().replace(/^\s+/, "");
+    var t = $(".message0_fore .message_inner").text(); if (window.aruka_src) t = aruka_src(t); t = t.replace(/^\s+/, "");
     if (t !== last.text) {
       if (t.indexOf(last.text) !== 0 || last.text === "") last.hit = "";
       last.text = t;
@@ -89,7 +89,7 @@
     var e = $(".end_ui").map(function () { return $(this).text(); }).get().join(" ").replace(/\u00a0/g, " ");
     if (!$(".end_ui").length) left = false;
     if (left) return;                      // もうボタンを押した。画面が片づくのを待つ
-    if (/END|後日談/.test(e)) { if (!last.end) { last.end = e; ending(e); } } else if (last.end) { last.end = ""; hush(); }
+    if (/END|後日談|EPILOGUE/.test(e)) { if (!last.end) { last.end = e; ending(e); } } else if (last.end) { last.end = ""; hush(); }
   }
   if (window.aruka_sound_timer) clearInterval(window.aruka_sound_timer);
   window.aruka_sound_timer = setInterval(watch, 110);
@@ -97,7 +97,7 @@
   document.removeEventListener("click", window.aruka_sound_click, true);
   window.aruka_sound_click = function (e) {
     var $t = $(e.target); if (!$t.closest) return;
-    if ($t.closest(".glink_button").length && $(".end_ui").length && !left && !($t.closest(".glink_button").text() == "タイトルへ" && !$t.closest(".glink_button")[0].aruka_yes)) { left = true; last.end = ""; hush(); }
+    if ($t.closest(".glink_button").length && $(".end_ui").length && !left && !(/^(タイトルへ|Title Screen)$/.test($t.closest(".glink_button").text()) && !$t.closest(".glink_button")[0].aruka_yes)) { left = true; last.end = ""; hush(); }
     if ($t.closest(".aruka_sys_close, .menu_close").length) play("se_close");
     else if ($t.closest(".aruka_sysbtn").length) play("se_open");
     else if ($t.closest(".glink_button, .aruka_sys_btn, .save_display_area, .aruka_end.got, .aruka_reset, .aruka_gold span, .aruka_gold em, .aruka_play span, .aruka_code_go, .aruka_hint, .aruka_del, .aruka_pages span, .remodal-confirm, .remodal-cancel").length) play("se_select");
