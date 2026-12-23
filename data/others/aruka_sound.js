@@ -82,7 +82,7 @@
     var roll = k.stat.f.aruka_rolling === true && $(".dice_num").length > 0, siren = $(".siren_light").length > 0;
     if (roll !== last.roll) { loop("se_dice_roll", roll); if (!roll) play("se_dice_stop"); last.roll = roll; }
     if (siren !== last.siren) { loop("se_siren", siren); last.siren = siren; }
-    // SAN値が低いと、いつもの曲が少しずつ低く、遅くなる
+    // こころ値が低いと、いつもの曲が少しずつ低く、遅くなる
     var b = k.tmp.map_bgm && k.tmp.map_bgm[0], san = k.stat.f.san;
     if (b && b.rate) { var r = (/aruka_normal/.test(k.stat.current_bgm || "") && k.stat.f.aruka_hud !== false && san <= 30) ? (san <= 15 ? 0.8 : 0.9) : 1; if (b.rate() !== r) b.rate(r); }
     // エンド画面

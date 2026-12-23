@@ -20,8 +20,8 @@
 ;
 ; ■ リトライの仕組み
 ; 選択肢・ダイスの直前に「チェックポイント」ラベル（*dice01 など）を置く。
-; 通過時に f.cp_label（戻り先）と f.cp_san（その時点のSAN値）を記録。
-; エンディングの「直前の選択肢からやり直す」→ *retry でSAN値を戻してジャンプ。
+; 通過時に f.cp_label（戻り先）と f.cp_san（その時点のこころ値）を記録。
+; エンディングの「直前の選択肢からやり直す」→ *retry でこころ値を戻してジャンプ。
 ; f.retrying が true のときだけ、チェックポイント側で背景・立ち絵を復元する。
 
 *start
@@ -115,8 +115,8 @@
 #
 DICE ROLL 01：やる気判定[r]
 お父さんのために家を出ることができるか？[r]
-現在のSAN値：[emb exp="f.san"] / 100[r]
-1〜5：クリティカル　／　96〜100：ファンブル[r]
+現在のこころ値：[emb exp="f.san"] / 100[r]
+1〜5：大成功　／　96〜100：大失敗[r]
 [glink color="aruka_choice" size="24" width="520" x="380" y="230" text="ダイスを振る（1D100）" target="*roll01"]
 [if exp="sf.aruka_gold"]
 [glink color="aruka_true" size="24" width="520" x="380" y="306" text="金のダイスを使う" target="*gold_pick" exp="f.aruka_gold_no='01'"]
@@ -191,7 +191,7 @@ SELECT 01：どこに行く？[r]
 アルカちゃんはお薬代をすべて課金に使ってしまいました。[p]
 [cm]
 [end_screen type="BAD END 02" title="父より課金" color="0xd9706a"]
-[glink color="aruka_choice" size="24" width="360" x="260" y="430" text="やり直す（SAN値−10）" target="*retry_cost"]
+[glink color="aruka_choice" size="24" width="360" x="260" y="430" text="やり直す（こころ値−10）" target="*retry_cost"]
 [glink color="aruka_choice" size="24" width="360" x="660" y="430" text="最初からプレイ" target="*start"]
 [glink color="aruka_choice" size="24" width="360" x="460" y="508" text="タイトルへ" target="*to_title"]
 [s]
@@ -235,8 +235,8 @@ SELECT 01：どこに行く？[r]
 #
 DICE ROLL 02：回避判定[r]
 おばあさんを避けることができるか？[r]
-現在のSAN値：[emb exp="f.san"] / 100[r]
-1〜5：クリティカル　／　96〜100：ファンブル[r]
+現在のこころ値：[emb exp="f.san"] / 100[r]
+1〜5：大成功　／　96〜100：大失敗[r]
 [glink color="aruka_choice" size="24" width="520" x="380" y="230" text="ダイスを振る（1D100）" target="*roll02"]
 [if exp="sf.aruka_gold"]
 [glink color="aruka_true" size="24" width="520" x="380" y="306" text="金のダイスを使う" target="*gold_pick" exp="f.aruka_gold_no='02'"]
@@ -340,7 +340,7 @@ SELECT 02：救急車に乗る？[r]
 [free layer="1" name="siren_light" time="300"]
 [cm]
 [end_screen type="BAD END 04" title="病院行き" color="0xd9706a"]
-[glink color="aruka_choice" size="24" width="360" x="260" y="430" text="やり直す（SAN値−10）" target="*retry_cost"]
+[glink color="aruka_choice" size="24" width="360" x="260" y="430" text="やり直す（こころ値−10）" target="*retry_cost"]
 [glink color="aruka_choice" size="24" width="360" x="660" y="430" text="最初からプレイ" target="*start"]
 [glink color="aruka_choice" size="24" width="360" x="460" y="508" text="タイトルへ" target="*to_title"]
 [s]
@@ -377,8 +377,8 @@ SELECT 02：救急車に乗る？[r]
 #
 DICE ROLL 03：精神力判定[r]
 心が折れずにおつかいを続けられるか？[r]
-現在のSAN値：[emb exp="f.san"] / 100[r]
-1〜5：クリティカル　／　96〜100：ファンブル[r]
+現在のこころ値：[emb exp="f.san"] / 100[r]
+1〜5：大成功　／　96〜100：大失敗[r]
 [glink color="aruka_choice" size="24" width="520" x="380" y="230" text="ダイスを振る（1D100）" target="*roll03"]
 [if exp="sf.aruka_gold"]
 [glink color="aruka_true" size="24" width="520" x="380" y="306" text="金のダイスを使う" target="*gold_pick" exp="f.aruka_gold_no='03'"]
@@ -389,7 +389,7 @@ DICE ROLL 03：精神力判定[r]
 [cm]
 [win_system]
 [dice_roll]
-[dice_result ok="*cat" ng="*end05" fum="*end18" perk="steel" crit="鋼の意志が宿った！　次のSAN値減少を1回防ぐ！" fumble="砕けた心のすきまから、闇があふれ出した……"]
+[dice_result ok="*cat" ng="*end05" fum="*end18" perk="steel" crit="鋼の意志が宿った！　次のこころ値減少を1回防ぐ！" fumble="砕けた心のすきまから、闇があふれ出した……"]
 [jump target="&f.aruka_next"]
 
 *end05
@@ -412,7 +412,7 @@ DICE ROLL 03：精神力判定[r]
 [cm]
 [win_talk]
 [bgm_normal]
-; クリティカル専用：転ばずに先へ進む（転倒・救急車・ダイス03をまるごと飛ばす）
+; 大成功専用：転ばずに先へ進む（転倒・救急車・ダイス03をまるごと飛ばす）
 [chara_fx name="aruka" fx="jump"]
 [zanzou name="aruka" mode="dodge" dx="-160"]
 #アルカ
@@ -463,7 +463,7 @@ DICE ROLL 03：精神力判定[r]
 [win_check]
 #
 SELECT 03：猫が道をふさいでいる！　どうする？[r]
-; SAN値15以下（狂気）／90以上（覚醒）のときだけ、4つ目の選択肢が出る
+; こころ値15以下（狂気）／90以上（覚醒）のときだけ、4つ目の選択肢が出る
 [if exp="f.san <= 15"]
 [glink color="aruka_choice" size="24" width="520" x="380" y="116" text="なでてみる" target="*catpet"]
 [glink color="aruka_choice" size="24" width="520" x="380" y="192" text="どくまで待つ" target="*end11"]
@@ -492,7 +492,7 @@ SELECT 03：猫が道をふさいでいる！　どうする？[r]
 「ゴロゴロゴロ……」[p]
 [eval exp="f.san = Math.min(100, f.san + 10)"]
 #
-もふもふに癒やされて、SAN値が10回復しました！（現在のSAN値：[emb exp="f.san"]）[p]
+もふもふに癒やされて、こころ値が10回復しました！（現在のこころ値：[emb exp="f.san"]）[p]
 猫は満足そうに、道をあけてくれました。[p]
 [chara_hide name="neko" time="400"]
 #アルカ
@@ -511,7 +511,7 @@ SELECT 03：猫が道をふさいでいる！　どうする？[r]
 *dice04
 [cm]
 [bgm_dice]
-; ◆チェックポイント：SANチェック（失敗しても先へ進む）
+; ◆チェックポイント：こころチェック（失敗しても先へ進む）
 [if exp="f.retrying"]
 [eval exp="f.retrying = false"]
 [chara_hide_all time="0"]
@@ -522,10 +522,10 @@ SELECT 03：猫が道をふさいでいる！　どうする？[r]
 [eval exp="f.cp_label = '*dice04'; f.cp_san = f.san; f.cp_bonus = f.aruka_bonus; f.cp_guard = f.aruka_guard"]
 [win_check]
 #
-DICE ROLL 04：SANチェック[r]
-宇宙の真理に触れて、正気を保てるか？[r]
-現在のSAN値：[emb exp="f.san"] / 100[r]
-1〜5：クリティカル　／　96〜100：ファンブル[r]
+DICE ROLL 04：こころチェック[r]
+宇宙の真理に触れて、こころを保てるか？[r]
+現在のこころ値：[emb exp="f.san"] / 100[r]
+1〜5：大成功　／　96〜100：大失敗[r]
 [glink color="aruka_choice" size="24" width="520" x="380" y="230" text="ダイスを振る（1D100）" target="*roll04"]
 [if exp="sf.aruka_gold"]
 [glink color="aruka_true" size="24" width="520" x="380" y="306" text="金のダイスを使う" target="*gold_pick" exp="f.aruka_gold_no='04'"]
@@ -536,7 +536,7 @@ DICE ROLL 04：SANチェック[r]
 [cm]
 [win_system]
 [dice_roll]
-[dice_result ok="*gaze_after" ng="*gaze_after" fum="*end19" perk="truth" crit="宇宙の真理を完全に理解した！　SAN値が最大に！" fumble="アルカちゃんの意識は、宇宙へ旅立った……"]
+[dice_result ok="*gaze_after" ng="*gaze_after" fum="*end19" perk="truth" crit="宇宙の真理を完全に理解した！　こころ値が最大に！" fumble="アルカちゃんの意識は、宇宙へ旅立った……"]
 [jump target="&f.aruka_next"]
 
 *gaze_after
@@ -581,7 +581,7 @@ DICE ROLL 04：SANチェック[r]
 お薬のことを覚えている者は、もう誰もいませんでした。[p]
 [cm]
 [end_screen type="BAD END 11" title="猫の集会" color="0xd9706a"]
-[glink color="aruka_choice" size="24" width="360" x="260" y="430" text="やり直す（SAN値−20）" target="*retry_cost" exp="f.aruka_cost = 20"]
+[glink color="aruka_choice" size="24" width="360" x="260" y="430" text="やり直す（こころ値−20）" target="*retry_cost" exp="f.aruka_cost = 20"]
 [glink color="aruka_choice" size="24" width="360" x="660" y="430" text="最初からプレイ" target="*start"]
 [glink color="aruka_choice" size="24" width="360" x="460" y="508" text="タイトルへ" target="*to_title"]
 [s]
@@ -713,7 +713,7 @@ SELECT 04：どこでお薬を買う？[r]
 [win_check]
 #
 SELECT 05：どのお薬を買う？[r]
-; SAN値30以下で「？？？」、15以下（狂気）と90以上（覚醒）でさらに専用の選択肢が出る
+; こころ値30以下で「？？？」、15以下（狂気）と90以上（覚醒）でさらに専用の選択肢が出る
 [if exp="f.san <= 15"]
 [glink color="aruka_choice" size="24" width="520" x="380" y="72" text="ラムネ" target="*end06"]
 [glink color="aruka_choice" size="24" width="520" x="380" y="134" text="下剤" target="*end07"]
@@ -804,7 +804,7 @@ SELECT 05：どのお薬を買う？[r]
 こうして、お父さんはトイレと大の仲良しになりました。[p]
 [cm]
 [end_screen type="BAD END 07" title="トイレとお友達" color="0xd9706a"]
-[glink color="aruka_choice" size="24" width="360" x="260" y="430" text="やり直す（SAN値−10）" target="*retry_cost"]
+[glink color="aruka_choice" size="24" width="360" x="260" y="430" text="やり直す（こころ値−10）" target="*retry_cost"]
 [glink color="aruka_choice" size="24" width="360" x="660" y="430" text="最初からプレイ" target="*start"]
 [glink color="aruka_choice" size="24" width="360" x="460" y="508" text="タイトルへ" target="*to_title"]
 [s]
@@ -863,13 +863,13 @@ SELECT 05：どのお薬を買う？[r]
 なお、病気は治っていません。[p]
 [cm]
 [end_screen type="BAD END 09" title="髪は長い友達" color="0xd9706a"]
-[glink color="aruka_choice" size="24" width="360" x="260" y="430" text="やり直す（SAN値−10）" target="*retry_cost"]
+[glink color="aruka_choice" size="24" width="360" x="260" y="430" text="やり直す（こころ値−10）" target="*retry_cost"]
 [glink color="aruka_choice" size="24" width="360" x="660" y="430" text="最初からプレイ" target="*start"]
 [glink color="aruka_choice" size="24" width="360" x="460" y="508" text="タイトルへ" target="*to_title"]
 [s]
 
 *end12
-; BAD END 12｜正気喪失（SAN値0。やり直しはできない）
+; BAD END 12｜こころ、からっぽ（こころ値0。やり直しはできない）
 [end_clear]
 [cm]
 [win_talk]
@@ -891,7 +891,7 @@ SELECT 05：どのお薬を買う？[r]
 「いあ！　いあ！　おくすり！」[p]
 [chara_fx name="aruka" fx="clear"]
 [cm]
-[end_screen type="BAD END 12" title="正気喪失" color="0x7b5ea7"]
+[end_screen type="BAD END 12" title="こころ、からっぽ" color="0x7b5ea7"]
 [glink color="aruka_choice" size="24" width="360" x="260" y="455" text="最初からプレイ" target="*start"]
 [glink color="aruka_choice" size="24" width="360" x="660" y="455" text="タイトルへ" target="*to_title"]
 [s]
@@ -900,7 +900,7 @@ SELECT 05：どのお薬を買う？[r]
 [cm]
 [win_talk]
 [bgm_mad]
-; ？？？ END 13｜もふもふのパパ（SAN値30以下のときだけ）
+; ？？？ END 13｜もふもふのパパ（こころ値30以下のときだけ）
 #アルカ
 「これ……。この瓶が、私を呼んでる……」[p]
 #
@@ -939,7 +939,7 @@ SELECT 05：どのお薬を買う？[r]
 [cm]
 [win_talk]
 [bgm_normal]
-; BAD END 16｜布団と一体化（ダイス01ファンブル）
+; BAD END 16｜布団と一体化（ダイス01大失敗）
 [chara_hide_all time="300"]
 [layopt layer="1" visible="true"]
 [image layer="1" name="aruka_prop" folder="image" storage="ui/futon.png" left="330" top="150" time="500"]
@@ -965,7 +965,7 @@ SELECT 05：どのお薬を買う？[r]
 [cm]
 [win_talk]
 [bgm_normal]
-; BAD END 17｜○ルカ共和国（ダイス02ファンブル）
+; BAD END 17｜○ルカ共和国（ダイス02大失敗）
 [chara_hide name="obaasan" time="200"]
 #アルカ
 「と、止まらなーーーい！！」[p]
@@ -1011,7 +1011,7 @@ SELECT 05：どのお薬を買う？[r]
 [cm]
 [win_talk]
 [bgm_mad]
-; BAD END 18｜闇落ちアルカ（ダイス03ファンブル）
+; BAD END 18｜闇落ちアルカ（ダイス03大失敗）
 [chara_fx name="aruka" fx="shake"]
 #アルカ
 「ククク……。痛みも、寒さも、もう感じぬ……」[p]
@@ -1040,7 +1040,7 @@ SELECT 05：どのお薬を買う？[r]
 [cm]
 [win_talk]
 [bgm_mad]
-; BAD END 19｜宇宙猫（ダイス04ファンブル）
+; BAD END 19｜宇宙猫（ダイス04大失敗）
 [chara_fx name="aruka" fx="flash" wait="300"]
 [bg storage="space.jpg" time="0"]
 [wait time="600"]
@@ -1067,7 +1067,7 @@ SELECT 05：どのお薬を買う？[r]
 [cm]
 [win_talk]
 [bgm_mad]
-; 狂気 END 20｜吾輩はアルカである（猫・SAN値15以下）
+; 狂気 END 20｜吾輩はアルカである（猫・こころ値15以下）
 #アルカ
 「ねえ、猫ちゃん。わたしたち、入れ替わってみない？」[p]
 [chara_fx name="aruka" fx="shake"]
@@ -1099,7 +1099,7 @@ SELECT 05：どのお薬を買う？[r]
 [cm]
 [win_talk]
 [bgm_sky]
-; 覚醒 END 21｜空飛ぶ猫のおつかい便（猫・SAN値90以上）
+; 覚醒 END 21｜空飛ぶ猫のおつかい便（猫・こころ値90以上）
 #アルカ
 「わかる……。この猫、飛べる！」[p]
 #猫
@@ -1130,7 +1130,7 @@ SELECT 05：どのお薬を買う？[r]
 [cm]
 [win_talk]
 [bgm_mad]
-; 狂気 END 22｜お薬コーナーのアルカちゃん（薬局・SAN値15以下）
+; 狂気 END 22｜お薬コーナーのアルカちゃん（薬局・こころ値15以下）
 #アルカ
 「お薬を買うんじゃない……。わたしが、お薬になればいいんだ！」[p]
 [chara_fx name="aruka" fx="jump" wait="700"]
@@ -1160,7 +1160,7 @@ SELECT 05：どのお薬を買う？[r]
 [cm]
 [win_talk]
 [bgm_sky]
-; 覚醒 END 23｜天才薬剤師アルカ（薬局・SAN値90以上）
+; 覚醒 END 23｜天才薬剤師アルカ（薬局・こころ値90以上）
 [chara_fx name="aruka" fx="glow"]
 #アルカ
 「見える……。お薬のことが、ぜんぶ見える！」[p]
@@ -1205,13 +1205,13 @@ SELECT 05：どのお薬を買う？[r]
 [jump storage="aruka_title.ks" target="*title"]
 
 *retry_cost
-; ---- 悪いエンドからのやり直し：時間を巻き戻す代償にSAN値−10。0になったら正気喪失 ----
+; ---- 悪いエンドからのやり直し：時間を巻き戻す代償にこころ値−10。0になったらこころ、からっぽ ----
 [eval exp="f.cp_san = Math.max(0, f.cp_san - (f.aruka_cost || 10)); f.aruka_cost = 0"]
 [jump target="&f.aruka_angel0===true?'*end12':'*retry'" cond="f.cp_san <= 0"]
 [jump target="*retry"]
 
 *retry
-; ---- リトライ処理：SAN値を選択肢直前の値に戻し、チェックポイントへ ----
+; ---- リトライ処理：こころ値を選択肢直前の値に戻し、チェックポイントへ ----
 [end_clear]
 [cm]
 [eval exp="f.san = f.cp_san; f.aruka_bonus = f.cp_bonus; f.aruka_guard = f.cp_guard"]
@@ -1219,12 +1219,12 @@ SELECT 05：どのお薬を買う？[r]
 [jump target="&f.cp_label"]
 
 *angel_zero
-; ---- ダイスの失敗でSAN値が0になった（はじめての1回だけ）：直前の場面に戻ると、天使が助けに来る（aruka_macro.ks の [win_check]） ----
+; ---- ダイスの失敗でこころ値が0になった（はじめての1回だけ）：直前の場面に戻ると、天使が助けに来る（aruka_macro.ks の [win_check]） ----
 [eval exp="f.cp_san = 0"]
 [jump target="*retry"]
 
 *retry_now
-; ---- ダイスの失敗からのやり直し：SAN値はダイスのときにもう減っているので、いまの値のまま戻る ----
+; ---- ダイスの失敗からのやり直し：こころ値はダイスのときにもう減っているので、いまの値のまま戻る ----
 [eval exp="f.cp_san = f.san; f.cp_guard = f.aruka_guard"]
 [jump target="&f.aruka_angel0===true?'*end12':'*retry'" cond="f.cp_san <= 0"]
 [jump target="*retry"]

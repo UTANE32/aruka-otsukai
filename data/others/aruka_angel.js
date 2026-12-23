@@ -1,4 +1,4 @@
-/* 天使の救済 v1.1：SAN値が0になったとき、最初の1回だけ時間が止まり、天使が降りてくる
+/* 天使の救済 v1.1：こころ値が0になったとき、最初の1回だけ時間が止まり、天使が降りてくる
    台本は data/scenario/aruka_macro.ks の [win_check]・[angel_scene]。ここは動きだけ。見た目は aruka_ui.css の .aruka_angel_* */
 (function () {
   if (window.aruka_angel) return;
@@ -20,7 +20,7 @@
     }
     if (step == "gauge") { $(".aruka_san").addClass("look"); se("se_time"); }
     if (step == "gauge_end") $(".aruka_san").removeClass("look");
-    if (step == "heal") {          // 光の粒がゲージへ飛んでいって、SAN値が回復する
+    if (step == "heal") {          // 光の粒がゲージへ飛んでいって、こころ値が回復する
       se("se_heal"); $(".aruka_san").addClass("heal"); setTimeout(function () { $(".aruka_san").removeClass("heal"); }, 1700);
       var side = $(".aruka_angel_all").hasClass("side");
       for (i = 0; i < 16; i++) (function (i) {

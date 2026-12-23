@@ -1,6 +1,6 @@
 /* アルカちゃんのおつかい セーブコード v1.0
    ほかのブラウザやスマホに、記録とセーブを引きつぐための短いコード。
-   入っているもの：見つけたエンド・金のダイス・各セーブの「直前の選択肢かダイスの場所」とSAN値など・日時
+   入っているもの：見つけたエンド・金のダイス・各セーブの「直前の選択肢かダイスの場所」とこころ値など・日時
    数字だけを詰めているので、他人からもらったコードを入れても、プログラムが動く心配はない
    POINTS の順番は変えないこと（前に作ったコードが読めなくなる）。場所を増やすときは最後に足す */
 (function () {
@@ -9,7 +9,7 @@
   var POINTS = [
     ["*start", "はじまり", "home"], ["*dice01", "ダイス1：やる気判定", "home"], ["*select01", "選択：どこに行く？", "home_front"],
     ["*dice02", "ダイス2：回避判定", "road"], ["*select02", "選択：救急車に乗る？", "road"], ["*dice03", "ダイス3：精神力判定", "road"],
-    ["*select04", "選択：猫が道をふさいでいる！", "road"], ["*dice04", "ダイス4：SANチェック", "road"], ["*select05", "選択：どこでお薬を買う？", "pharmacy"],
+    ["*select04", "選択：猫が道をふさいでいる！", "road"], ["*dice04", "ダイス4：こころチェック", "road"], ["*select05", "選択：どこでお薬を買う？", "pharmacy"],
     ["*select03", "選択：どのお薬を買う？", "pharmacy"], ["*after", "後日談", "home"]];
   var kag = function () { return TYRANO.kag; }, sf = function () { return TYRANO.kag.variable.sf; };
   function find(l) { for (var i = 0; i < POINTS.length; i++) if (POINTS[i][0] == l) return i; return 0; }
@@ -31,7 +31,7 @@
   }
   function entry(a) {
     var t = new Date(BASE + a.t * 60000), z = function (n) { return ("0" + n).slice(-2); }, q = POINTS[a.p];
-    return { title: q[1] + (a.p && q[0] != "*after" ? "（SAN値 " + a.san + "）" : ""), current_order_index: 0, stat: {}, aruka: a, img_data: "./data/bgimage/" + q[2] + ".jpg",
+    return { title: q[1] + (a.p && q[0] != "*after" ? "（こころ値 " + a.san + "）" : ""), current_order_index: 0, stat: {}, aruka: a, img_data: "./data/bgimage/" + q[2] + ".jpg",
       save_date: t.getUTCFullYear() + "/" + (t.getUTCMonth() + 1) + "/" + t.getUTCDate() + "　" + z(t.getUTCHours()) + "：" + z(t.getUTCMinutes()) + "：00" };
   }
   function make() {

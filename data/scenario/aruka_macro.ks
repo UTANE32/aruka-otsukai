@@ -26,7 +26,7 @@
 [image layer="2" name="end_ui" folder="image" storage="ui/end_overlay.png" left="0" top="0" time="600"]
 [ptext face="ArukaMaru" layer="2" name="end_ui" x="0" y="170" width="1280" align="center" size="34" bold="bold" color="%color|0xd9706a" text="%type"]
 [ptext face="ArukaMaru" layer="2" name="end_ui" x="0" y="225" width="1280" align="center" size="60" bold="bold" color="0x4a3b36" text="%title"]
-[ptext face="ArukaMaru" layer="2" name="end_ui" x="0" y="372" width="1280" align="center" size="26" color="0x4a3b36" text="&'最終SAN値　' + f.san + ' / 100　　見つけたエンド　' + tf.aruka_count + ' / 23'"]
+[ptext face="ArukaMaru" layer="2" name="end_ui" x="0" y="372" width="1280" align="center" size="26" color="0x4a3b36" text="&'最終こころ値　' + f.san + ' / 100　　見つけたエンド　' + tf.aruka_count + ' / 23'"]
 [endmacro]
 ; ---- エンド画面の後片付け ----
 ; ---- ダイスロール演出 ----
@@ -59,7 +59,7 @@ f.aruka_rolling = false;
 // 金のダイスで選んだ出目（f.aruka_pick）があれば、必ずその目で止まる
 f.aruka_dice = f.aruka_pick > 0 ? f.aruka_pick : Math.floor(Math.random() * 100) + 1;
 f.aruka_pick = 0;
-// ランク：1〜5はクリティカル（必ず成功）、96〜100はファンブル（必ず失敗）
+// ランク：1〜5は大成功（必ず成功）、96〜100は大失敗（必ず失敗）
 f.aruka_rank = f.aruka_dice <= 5 ? "crit" : f.aruka_dice >= 96 ? "fumble" : f.aruka_dice <= f.aruka_target ? "ok" : "ng";
 f.aruka_success = (f.aruka_rank == "crit" || f.aruka_rank == "ok");
 if (f.aruka_cheat === true) { f.aruka_rank = "cheat"; f.aruka_success = true; f.aruka_cheat = false; }
@@ -72,12 +72,12 @@ $(".dice_num").text(String(f.aruka_dice));
 [playse storage="dice_success.ogg"]
 [kanim name="dice_stamp" keyframe="aruka_stamp" time="350"]
 [elsif exp="f.aruka_rank == 'crit'"]
-[ptext layer="2" x="460" y="248" name="dice_goal" overwrite="true" color="0xe0608f" text="&f.aruka_dice + '！　クリティカル！'"]
+[ptext layer="2" x="460" y="248" name="dice_goal" overwrite="true" color="0xe0608f" text="&f.aruka_dice + '！　大成功！'"]
 [image layer="2" name="dice_ui,dice_stamp" folder="image" storage="ui/dice_crit.png" left="480" top="284"]
 [playse storage="se_crit.ogg"]
 [kanim name="dice_stamp" keyframe="aruka_stamp" time="350"]
 [elsif exp="f.aruka_rank == 'fumble'"]
-[ptext layer="2" x="460" y="248" name="dice_goal" overwrite="true" color="0x7b5ea7" text="&f.aruka_dice + '……ファンブル……'"]
+[ptext layer="2" x="460" y="248" name="dice_goal" overwrite="true" color="0x7b5ea7" text="&f.aruka_dice + '……大失敗……'"]
 [playse storage="se_fumble.ogg"]
 [quake time="300" count="3" hmax="7" vmax="2"]
 [image layer="2" name="dice_ui,dice_stamp" folder="image" storage="ui/dice_fumble.png" left="480" top="284"]
@@ -97,12 +97,12 @@ $(".dice_num").text(String(f.aruka_dice));
 [endif]
 [wait time="600"]
 [endmacro]
-; 判定結果の表示とSAN値の増減。
+; 判定結果の表示とこころ値の増減。
 ;   ok / ng     = 成功 / 失敗のときの行き先
-;   cri / fum   = クリティカル / ファンブル専用の行き先（省略すると ok / ng と同じ）
+;   cri / fum   = 大成功 / 大失敗専用の行き先（省略すると ok / ng と同じ）
 ;   crit/fumble = 特別な一文
-;   perk        = クリティカルのごほうび fire:次の判定の目標+20 / steel:次のSAN値減少を1回防ぐ / truth:SAN値が100になる
-; クリティカル +20／成功 −5／失敗 −10／ファンブル −20（やり直すときは、減ったあとの値から続く）。失敗で0になったら *end12（正気喪失）
+;   perk        = 大成功のごほうび fire:次の判定の目標+20 / steel:次のこころ値減少を1回防ぐ / truth:こころ値が100になる
+; 大成功 +20／成功 −5／失敗 −10／大失敗 −20（やり直すときは、減ったあとの値から続く）。失敗で0になったら *end12（こころ、からっぽ）
 [macro name="dice_result"]
 [iscript]
 f.aruka_before = f.san;
@@ -114,14 +114,14 @@ if (rk == "crit" && mp.perk == "steel") f.aruka_guard = true;
 if (rk == "crit" && mp.perk == "truth") dl = 100;
 f.san = Math.max(0, Math.min(100, f.san + dl));
 f.aruka_next = rk == "crit" ? (mp.cri || mp.ok) : rk == "fumble" ? (mp.fum || mp.ng) : f.san <= 0 ? (f.aruka_angel0 === true ? "*end12" : "*angel_zero") : rk == "ok" ? mp.ok : mp.ng;
-f.aruka_msg = { crit: "クリティカル！　" + mp.crit, ok: "成功！", ng: "失敗……", fumble: "ファンブル！　" + mp.fumble }[rk];
+f.aruka_msg = { crit: "大成功！　" + mp.crit, ok: "成功！", ng: "失敗……", fumble: "大失敗！　" + mp.fumble }[rk];
 var df = f.san - f.aruka_before;
 f.aruka_sign = (df > 0 ? "+" : df < 0 ? "−" : "±") + Math.abs(df) + extra;
 [endscript]
 #
 出目：[emb exp="f.aruka_dice"][r]
 [emb exp="f.aruka_msg"][r]
-SAN値：[emb exp="f.aruka_before"] → [emb exp="f.san"]（[emb exp="f.aruka_sign"]）[p]
+こころ値：[emb exp="f.aruka_before"] → [emb exp="f.san"]（[emb exp="f.aruka_sign"]）[p]
 [dice_clear]
 [endmacro]
 [macro name="dice_clear"]
@@ -236,7 +236,7 @@ SAN値：[emb exp="f.aruka_before"] → [emb exp="f.san"]（[emb exp="f.aruka_si
     + '<div class="aruka_gold_tell"></div><div class="aruka_gold_bar"><i><u></u></i></div><div class="aruka_gold_row"><em class="go">この目で振る</em><em class="no">やめる</em></div></div></div>');
   function set(v) { n = Math.max(1, Math.min(100, v)); $w.find("b").text(n); $w.find(".aruka_gold_bar u").css("width", (n - 1) / 99 * 100 + "%");
     var f = TYRANO.kag.stat.f, goal = Math.min(100, f.san + (f.aruka_bonus || 0));
-    $w.find(".aruka_gold_tell").text(!cancel ? "どの目でも大成功！" : n <= 5 ? "→ クリティカル！" : n >= 96 ? "→ ファンブル……" : n <= goal ? "→ 成功" : "→ 失敗");
+    $w.find(".aruka_gold_tell").text(!cancel ? "どの目でも成功！" : n <= 5 ? "→ 大成功！" : n >= 96 ? "→ 大失敗……" : n <= goal ? "→ 成功" : "→ 失敗");
   }
   function go(to) { stop(); $(document).off(".gold"); $w.remove(); $(".aruka_sysbtn").show(); TYRANO.kag.ftag.startTag("jump", { target: to }); }
   // バーと＋−は、指が触れた瞬間に動かす。（本体は画面全体で指の動きを止めているので、ブラウザ標準のバーはスマホで動かない）
@@ -297,20 +297,20 @@ window.aruka_dice_timer = setInterval(function () {
   if (TYRANO.kag.stat.f.aruka_rolling === true) $(".dice_num").text(String(Math.floor(Math.random() * 100) + 1));
 }, 50);
 [endscript]
-; ---- 左上のSAN値ゲージと、SAN値30以下のときの紫のもや（15以下＝狂気で濃くなる）。90以上は覚醒で金色。タイトルでは f.aruka_hud=false で隠す ----
+; ---- 左上のこころ値ゲージと、こころ値30以下のときの紫のもや（15以下＝狂気で濃くなる）。90以上は覚醒で金色。タイトルでは f.aruka_hud=false で隠す ----
 [iscript]
 if (window.aruka_san_timer) clearInterval(window.aruka_san_timer);
 window.aruka_san_timer = setInterval(function () {
   var st = TYRANO.kag.stat, san = st.f.san, $b = $(".tyrano_base"), $h = $b.children(".aruka_san");
   if (!$h.length) {
-    $b.append('<div class="aruka_mist"></div><div class="aruka_san"><span class="aruka_san_label">SAN</span><span class="aruka_san_bar"><i></i></span><b></b><em></em></div>');
+    $b.append('<div class="aruka_mist"></div><div class="aruka_san"><span class="aruka_san_label">こころ</span><span class="aruka_san_bar"><i></i></span><b></b><em></em></div>');
     $h = $b.children(".aruka_san");
   }
   var on = st.f.aruka_hud !== false && san !== undefined && !$(".end_ui").length;
-  // SAN値が100を超えたら（チートエンドの999）、画面を突き抜ける長〜いゲージに変える
+  // こころ値が100を超えたら（チートエンドの999）、画面を突き抜ける長〜いゲージに変える
   var over = on && san > 100, $o = $b.children(".aruka_over");
   if (over && !$o.length) {
-    $b.append('<div class="aruka_over"><div class="r1"><u>SAN</u></div><div class="r2"></div><div class="r3"><b>100</b><em>超覚醒</em></div></div>');
+    $b.append('<div class="aruka_over"><div class="r1"><u>こころ</u></div><div class="r2"></div><div class="r3"><b>100</b><em>超覚醒</em></div></div>');
     var from = Date.now(), $n = $b.find(".aruka_over b"), cnt = setInterval(function () {
       var p = Math.min(1, (Date.now() - from) / 3000); $n.text(Math.floor(100 + (san - 100) * p)); if (p >= 1) clearInterval(cnt);
     }, 40);
@@ -322,7 +322,7 @@ window.aruka_san_timer = setInterval(function () {
   $b.children(".aruka_mist").toggle(on && san <= 30).toggleClass("deep", san <= 15);
   if (!on) return;
   $h.toggleClass("mad", san <= 30).toggleClass("wake", san >= 90).find("i").css("width", Math.min(100, san) + "%");
-  $h.find("b").text(san); $h.find("em").text(san <= 15 ? "狂気" : san <= 30 ? "不安定" : san >= 90 ? "覚醒" : "正気");
+  $h.find("b").text(san); $h.find("em").text(san <= 15 ? "狂気" : san <= 30 ? "不安定" : san >= 90 ? "覚醒" : "げんき");
 }, 150);
 [endscript]
 ; ---- メニューの「エンディング一覧」用 ----
@@ -421,7 +421,7 @@ $(".fx_walk").removeClass("fx_walk");
 [bg storage="home.jpg" time="600"]
 [endmacro]
 
-; ---- 天使の救済：SAN値が0になったら、最初の1回だけ「正気喪失」の代わりに助けてくれる。SAN値の説明役 ----
+; ---- 天使の救済：こころ値が0になったら、最初の1回だけ「こころ、からっぽ」の代わりに助けてくれる。こころ値の説明役 ----
 ; 動きは data/others/aruka_angel.js。見たかどうかは f.aruka_angel0 に残る（「はじめから」を選ぶと、また出るようになる。セーブデータごとに覚えている）
 [macro name="win_check"]
 [if exp="f.san <= 0 && f.aruka_angel0 !== true"]
@@ -440,7 +440,7 @@ aruka_angel("stop");
 その瞬間、時間が止まりました。[p]
 #アルカ
 「えっ……なにこれ、止まってる！？」[p]
-[playbgm storage="aruka_angel.ogg" fadein="true" time="800"]
+[playbgm storage="aruka_angel.ogg" fadein="true" time="40"]
 [iscript]
 aruka_angel("come");
 [endscript]
@@ -451,10 +451,10 @@ aruka_angel("come");
 [iscript]
 aruka_angel("gauge");
 [endscript]
-「左上を見てください。これがSAN値。アルカちゃんの、心の元気です」[p]
-「ダイスは、出た目がSAN値以下なら成功。だから、減るほど成功しにくくなります」[p]
+「左上を見てください。これがこころ値。アルカちゃんの、心の元気です」[p]
+「ダイスは、出た目がこころ値以下なら成功。だから、減るほど成功しにくくなります」[p]
 「ダイスに失敗したり、悪いエンドからやり直したりすると、減ってしまいます」[p]
-「本当は、0になると『正気喪失』。そこで、おつかいは終わりです」[p]
+「本当は、0になると『こころ、からっぽ』。そこで、おつかいは終わりです」[p]
 [iscript]
 aruka_angel("gauge_end");
 [endscript]
@@ -466,12 +466,12 @@ aruka_angel("heal");
 [endscript]
 [wait time="1600"]
 #
-SAN値が全回復しました！（[emb exp="f.aruka_low"] → [emb exp="f.san"]）[p]
+こころ値が全回復しました！（[emb exp="f.aruka_low"] → [emb exp="f.san"]）[p]
 #アルカ
 「すごい……！　なんだか、元気が出てきた！」[p]
 #天使
 「わたしが助けられるのは、1回のおつかいで一度だけです」[p]
-「次からは、やり直すたびにSAN値が減っていきます。0になったら、そこでおしまいですよ」[p]
+「次からは、やり直すたびにこころ値が減っていきます。0になったら、そこでおしまいですよ」[p]
 「お父さんに、お薬を届けてあげてくださいね」[p]
 [iscript]
 aruka_angel("leave");

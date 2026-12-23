@@ -33,7 +33,7 @@
 [chara_fx name="aruka" fx="jump"]
 [chara_fx name="aruka" fx="sparkle" wait="900"]
 #
-アルカちゃんの心に、迷いはもうありません。SAN値が100になりました！[p]
+アルカちゃんの心に、迷いはもうありません。こころ値が100になりました！[p]
 #アルカ
 「パパ、待ってて。すぐ帰ってくるからね！」[p]
 [chara_hide name="papa" time="300"]
@@ -133,7 +133,7 @@
 #
 LAST DICE：おつかい判定[r]
 お薬を、お父さんに届けられるか？[r]
-現在のSAN値：[emb exp="f.san"] / 100[r]
+現在のこころ値：[emb exp="f.san"] / 100[r]
 [glink color="aruka_choice" size="24" width="520" x="380" y="230" text="ダイスを振る（1D100）" target="*roll"]
 [s]
 
@@ -141,7 +141,7 @@ LAST DICE：おつかい判定[r]
 [cm]
 [win_system]
 [dice_roll]
-; どの出目でも先へ進む（ファンブルしても猫が助けてくれる）
+; どの出目でも先へ進む（大失敗しても猫が助けてくれる）
 [dice_result ok="*tadaima" ng="*tadaima" crit="アルカちゃん、完璧な着地！" fumble="つまずいた！　……けど、猫が支えてくれた！"]
 [jump target="*tadaima"]
 
@@ -277,7 +277,7 @@ CHEAT DICE：なんでも判定[r]
 [chara_fx name="aruka" fx="glow"]
 [chara_fx name="aruka" fx="sparkle" wait="3300"]
 #
-ついでに、SAN値も999になりました。[p]
+ついでに、こころ値も999になりました。[p]
 #アルカ
 「なっっっっっっっが！！！！」[p]
 #お父さん

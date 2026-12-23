@@ -195,7 +195,7 @@
   100% { transform: translateY(-110px) scale(1.7); opacity: 0; }
 }
 
-/* ---- SAN値ゲージ（左上）と狂気のもや（aruka_macro.ks） ---- */
+/* ---- こころ値ゲージ（左上）と狂気のもや（aruka_macro.ks） ---- */
 .aruka_san {
   position: absolute; left: 18px; top: 16px; width: 290px; height: 46px; box-sizing: border-box; z-index: 9000;
   display: flex; align-items: center; padding: 0 14px; pointer-events: none;
@@ -301,13 +301,13 @@
 }
 @keyframes aruka_ramune { 0% { transform: translateY(-460px); opacity: 1; } 75% { transform: translateY(0); } 88% { transform: translateY(-22px); } 100% { transform: none; opacity: 1; } }
 
-/* ---- SAN値90以上（覚醒） ---- */
+/* ---- こころ値90以上（覚醒） ---- */
 .aruka_san.wake { border-color: #E9A62F; box-shadow: 0 4px 0 rgba(180, 120, 20, 0.55), 0 0 18px rgba(255, 205, 70, 0.9); }
 .aruka_san.wake .aruka_san_label, .aruka_san.wake em { color: #C98A12; }
 .aruka_san.wake .aruka_san_bar { background: #FBEBC4; } .aruka_san.wake .aruka_san_bar i { background: #E9A62F; }
 .aruka_end .aruka_slot_no { padding: 1px 8px; font-size: 13px; }
 
-/* ---- SAN値999：画面を突き抜ける長いゲージ（右へ抜けて、左からまた出てくる3段） ---- */
+/* ---- こころ値999：画面を突き抜ける長いゲージ（右へ抜けて、左からまた出てくる3段） ---- */
 .aruka_over { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: hidden; z-index: 9000; pointer-events: none; font-family: "ArukaMaru", sans-serif; }
 .aruka_over div {
   position: absolute; height: 40px; box-sizing: border-box; overflow: hidden; border: 4px solid #FFFFFF; border-radius: 999px;

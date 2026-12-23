@@ -51,8 +51,8 @@
     var t = Object.create(tags.playbgm); t.kag = k; pm.stop = "true"; tags.playbgm.play.call(t, pm);
     if (!se && kag.stat.current_bgm_html5 === undefined) kag.stat.current_bgm_html5 = "false";
   }
-  function begin() {
-    var a = turn, at = places[a.name]; turn = null; sound(a.pm);
+  function begin() {   // 天使の曲だけは、いつも出だしから鳴らす
+    var a = turn, at = a.name == "aruka_angel" ? 0 : places[a.name]; turn = null; sound(a.pm);
     kag.stat.current_bgm = a.name + ".ogg";   // どのブラウザで作ったセーブでも同じ書き方にする
     var h = howl(); if (h && at > 0.5) h.once("play", function () { if (h === howl()) h.seek(at); });
   }
