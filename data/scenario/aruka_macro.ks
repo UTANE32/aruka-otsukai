@@ -102,18 +102,18 @@ $(".dice_num").text(String(f.aruka_dice));
 ;   cri / fum   = クリティカル / ファンブル専用の行き先（省略すると ok / ng と同じ）
 ;   crit/fumble = 特別な一文
 ;   perk        = クリティカルのごほうび fire:次の判定の目標+20 / steel:次のSAN値減少を1回防ぐ / truth:SAN値が100になる
-; クリティカル +20／成功 −5／失敗 −20／ファンブル −30。失敗で0になったら *end12（正気喪失）
+; クリティカル +20／成功 −5／失敗 −10／ファンブル −20（やり直すときは、減ったあとの値から続く）。失敗で0になったら *end12（正気喪失）
 [macro name="dice_result"]
 [iscript]
 f.aruka_before = f.san;
 f.aruka_bonus = 0;
-var rk = f.aruka_rank, dl = { crit: 20, ok: -5, ng: -20, fumble: -30 }[rk], extra = "";
+var rk = f.aruka_rank, dl = { crit: 20, ok: -5, ng: -10, fumble: -20 }[rk], extra = "";
 if (dl < 0 && f.aruka_guard === true) { dl = 0; f.aruka_guard = false; extra = "　鋼の意志が守ってくれた！"; }
 if (rk == "crit" && mp.perk == "fire") f.aruka_bonus = 20;
 if (rk == "crit" && mp.perk == "steel") f.aruka_guard = true;
 if (rk == "crit" && mp.perk == "truth") dl = 100;
 f.san = Math.max(0, Math.min(100, f.san + dl));
-f.aruka_next = rk == "crit" ? (mp.cri || mp.ok) : rk == "fumble" ? (mp.fum || mp.ng) : f.san <= 0 ? "*end12" : rk == "ok" ? mp.ok : mp.ng;
+f.aruka_next = rk == "crit" ? (mp.cri || mp.ok) : rk == "fumble" ? (mp.fum || mp.ng) : f.san <= 0 ? (sf.aruka_angel0 === true ? "*end12" : "*angel_zero") : rk == "ok" ? mp.ok : mp.ng;
 f.aruka_msg = { crit: "クリティカル！　" + mp.crit, ok: "成功！", ng: "失敗……", fumble: "ファンブル！　" + mp.fumble }[rk];
 var df = f.san - f.aruka_before;
 f.aruka_sign = (df > 0 ? "+" : df < 0 ? "−" : "±") + Math.abs(df) + extra;
@@ -421,10 +421,10 @@ $(".fx_walk").removeClass("fx_walk");
 [bg storage="home.jpg" time="600"]
 [endmacro]
 
-; ---- 天使の救済：SAN値が20以下でチェックポイント（選択肢・ダイス）に来たら、一度だけ助けてくれる。SAN値の説明役 ----
-; 動きは data/others/aruka_angel.js。見たかどうかは sf.aruka_angel に残る（エンディング一覧のリセットで、また出るようになる）
+; ---- 天使の救済：SAN値が0になったら、最初の1回だけ「正気喪失」の代わりに助けてくれる。SAN値の説明役 ----
+; 動きは data/others/aruka_angel.js。見たかどうかは sf.aruka_angel0 に残る（エンディング一覧のリセットで、また出るようになる）
 [macro name="win_check"]
-[if exp="f.san <= 20 && sf.aruka_angel !== true"]
+[if exp="f.san <= 0 && sf.aruka_angel0 !== true"]
 [angel_scene]
 [endif]
 [win_system]
@@ -447,20 +447,20 @@ aruka_angel("come");
 [wait time="2000"]
 #天使
 「だいじょうぶ、こわがらないで。わたしは、おつかいの天使です」[p]
-「アルカちゃんの心が限界みたいなので、時間を止めて会いに来ました」[p]
+「アルカちゃんの心がからっぽになってしまったので、時間を止めて会いに来ました」[p]
 [iscript]
 aruka_angel("gauge");
 [endscript]
 「左上を見てください。これがSAN値。アルカちゃんの、心の元気です」[p]
 「ダイスは、出た目がSAN値以下なら成功。だから、減るほど成功しにくくなります」[p]
 「ダイスに失敗したり、悪いエンドからやり直したりすると、減ってしまいます」[p]
-「0になると『正気喪失』。そこで、おつかいは終わりです」[p]
+「本当は、0になると『正気喪失』。そこで、おつかいは終わりです」[p]
 [iscript]
 aruka_angel("gauge_end");
 [endscript]
 「でも、とても低いときや、とても高いときにしか見えない道もあるんですよ」[p]
 「それでは、特別に……えいっ！」[p]
-[eval exp="f.aruka_low = f.san; f.san = Math.min(100, f.san + 50); f.cp_san = f.san; sf.aruka_angel = true"]
+[eval exp="f.aruka_low = f.san; f.san = Math.min(100, f.san + 50); f.cp_san = f.san; sf.aruka_angel0 = true"]
 [iscript]
 aruka_angel("heal");
 [endscript]

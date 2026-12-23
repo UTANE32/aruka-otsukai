@@ -1,4 +1,4 @@
-/* 天使の救済 v1.0：SAN値が20以下で選択肢かダイスの場面に来たとき、一度だけ時間が止まり、天使が降りてくる
+/* 天使の救済 v1.1：SAN値が0になったとき、最初の1回だけ時間が止まり、天使が降りてくる
    台本は data/scenario/aruka_macro.ks の [win_check]・[angel_scene]。ここは動きだけ。見た目は aruka_ui.css の .aruka_angel_* */
 (function () {
   if (window.aruka_angel) return;
