@@ -57,9 +57,11 @@
 
   // エンド画面：BGMを静かに消して、種類に合った短い曲を鳴らす
   function ending(txt) {
-    var k = kag(), b = k.tmp.map_bgm && k.tmp.map_bgm[0];
-    if (b && b.playing()) { b.fade(b.volume(), 0, 500); setTimeout(function () { if (k.tmp.map_bgm[0] === b) b.stop(); }, 520); }
+    var k = kag(), turn = hushed; if (window.aruka_bgm_rest) window.aruka_bgm_rest();
     k.stat.current_bgm = "";   // 次の [bgm_…] で必ず鳴り直すように
+    setTimeout(function () { if (turn == hushed) jingle(txt); }, 420);   // エンド画面が出そろってから鳴らす
+  }
+  function jingle(txt) {
     play(/NORMAL/.test(txt) ? "se_end_normal" : /狂気|END\s*(12|18|19)/.test(txt) ? "se_end_dark" : /BAD/.test(txt) ? "se_end_bad" : "se_end_good");
   }
   function watch() {
@@ -74,7 +76,8 @@
     }
     // 背景
     var m = /([\w]+\.jpg)/.exec(($(".base_fore").last()[0] || { style: {} }).style.backgroundImage || ""), bg = m ? m[1] : "";  // 裏に前の背景が残ることがあるので、いちばん手前を見る
-    if (bg !== last.bg) { if (last.bg !== null && BG[bg]) play(BG[bg]); last.bg = bg; }
+    if (bg !== last.bg) { if (last.bg !== null && BG[bg]) (function (n, h) { setTimeout(function () { if (h == hushed) play(n); }, 340); })(BG[bg], hushed); last.bg = bg;   // 背景が出てから鳴らす
+    }
     // ダイスとサイレンは、出ているあいだ鳴り続ける
     var roll = k.stat.f.aruka_rolling === true && $(".dice_num").length > 0, siren = $(".siren_light").length > 0;
     if (roll !== last.roll) { loop("se_dice_roll", roll); if (!roll) play("se_dice_stop"); last.roll = roll; }

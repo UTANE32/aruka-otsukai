@@ -29,20 +29,59 @@
     if (!kag.tmp.ready_audio) return;
     clearInterval(snd);
     var b = $.getBrowser(), ext = (b == "safari" || b == "edge" || b == "msie") ? ".m4a" : ".ogg";
-    $.each(["bgm/aruka_normal", "bgm/aruka_dice", "sound/dice_success", "sound/dice_fail"], function (i, f) { setTimeout(function () { keep.push(new Howl({ src: ["./data/" + f + ext] })); }, i * 400); });
+    $.each(["bgm/aruka_normal", "bgm/aruka_dice", "bgm/aruka_select", "bgm/aruka_pharmacy", "sound/dice_success", "sound/dice_fail"], function (i, f) { setTimeout(function () { keep.push(new Howl({ src: ["./data/" + f + ext] })); }, i * 400); });
   }, 200);
 
-  // ---- 2. 曲と効果音：鳴り始めるのを待たずに次へ ----
-  var play0 = tags.playbgm.start;
-  tags.playbgm.start = function (pm) {
-    if (pm.stop == "true" || !kag.tmp.ready_audio || (kag.stat.is_skip === true && pm.target == "se")) return play0.call(this, pm);
-    // 本体は「鳴ったら画面のタップを受け付ける」ので、そこだけ働かせない（あとから鳴ったときに、よけいに1つ進むのを防ぐ）
+  // ---- 2. 曲と効果音 ----
+  // ・同じ曲が流れているあいだは、何度 [playbgm] が来ても流したままにする（iPhone では拡張子が .m4a に変わるので、拡張子を外して比べる）
+  // ・違う曲に変わるときは、前の曲をすっと消し、画面の切り替えが終わってから次の曲を始める
+  // ・前に流した曲に戻るときは、止めたところの続きから流す（「はじめから」を選んだときは最初から）
+  // ・鳴り始めるのを待たずに、ゲームは先へ進める
+  var play0 = tags.playbgm.start, stop0 = tags.stopbgm.start, song = "", places = {}, turn = null, bgUntil = 0, hold = false;
+  function base(f) { return String(f || "").replace(/^.*\//, "").replace(/\.\w+$/, ""); }
+  function howl() { return kag.tmp.map_bgm && kag.tmp.map_bgm[0]; }
+  function live() { var h = howl(); return !!h && h.playing() && !h.aruka_out; }
+  function leave() {   // いまの曲を、続きの場所を覚えてから消す
+    var h = howl(); turn = null;
+    if (live()) { var at = h.seek(); if (song && typeof at == "number") places[song] = at; h.aruka_out = true; h.fade(h.volume(), 0, 260); setTimeout(function () { if (h.aruka_out) h.stop(); }, 280); }
+    song = "";
+  }
+  function sound(pm, se) {   // 本体の再生処理。鳴ったときに本体が画面のタップを受け付け直す動きは止めておく（よけいに1つ進むため）
     var k = Object.create(kag); k.layer = Object.create(kag.layer); k.layer.showEventLayer = function () {};
-    var t = Object.create(this); t.kag = k;
-    pm.stop = "true"; tags.playbgm.play.call(t, pm);
-    if (pm.target != "se" && kag.stat.current_bgm_html5 === undefined) kag.stat.current_bgm_html5 = "false";
-    kag.layer.showEventLayer(); kag.ftag.nextOrder();
+    var t = Object.create(tags.playbgm); t.kag = k; pm.stop = "true"; tags.playbgm.play.call(t, pm);
+    if (!se && kag.stat.current_bgm_html5 === undefined) kag.stat.current_bgm_html5 = "false";
+  }
+  function begin() {
+    var a = turn, at = places[a.name]; turn = null; sound(a.pm);
+    kag.stat.current_bgm = a.name + ".ogg";   // どのブラウザで作ったセーブでも同じ書き方にする
+    var h = howl(); if (h && at > 0.5) h.once("play", function () { if (h === howl()) h.seek(at); });
+  }
+  setInterval(function () {
+    if (!turn) return;
+    var st = kag.stat, t = kag.ftag.array_tag && kag.ftag.array_tag[kag.ftag.current_order_index], n = t ? t.name : "", now = Date.now();
+    if ($(".aruka_curtain.on").length || now < bgUntil || now - turn.t < 200) return;
+    if (st.is_adding_text || n == "p" || n == "l" || n == "s" || now - turn.t > 700) begin();
+  }, 30);
+  tags.playbgm.start = function (pm) {
+    var se = pm.target == "se", go = pm.stop != "true";
+    if (!kag.tmp.ready_audio || (kag.stat.is_skip === true && se)) return play0.call(this, pm);
+    if (se) { if (!go) return play0.call(this, pm); sound(pm, true); }
+    else {
+      var name = base(pm.storage);
+      if (!(name == song && (turn || live()))) {
+        var first = !howl(); leave(); song = name; pm.stop = "true"; turn = { name: name, pm: pm, t: Date.now() };
+        if (first) begin();       // いちばん最初の曲は、画面をタップした流れのまま鳴らす（あとから鳴らすと止めるブラウザがある）
+      }
+      kag.stat.current_bgm = name + ".ogg";
+    }
+    if (go) { kag.layer.showEventLayer(); kag.ftag.nextOrder(); }
   };
+  tags.stopbgm.start = function (pm) {
+    if (pm.target == "bgm") { if (hold) { if (pm.stop == "false") kag.ftag.nextOrder(); return; } turn = null; song = ""; }
+    return stop0.apply(this, arguments);
+  };
+  window.aruka_bgm_rest = leave;                                 // エンド画面で、曲をいったん休ませる
+  window.aruka_bgm = function () { return { song: song, waiting: !!turn, live: live(), at: live() ? howl().seek() : -1 }; };
 
   // ---- 3. 場面の切り替えを短く。背景が変わるときは、前の名前も消しておく ----
   function cap(name, ms, before) {
@@ -54,7 +93,7 @@
     };
   }
   function pace() { kag.stat.chara_time = "280"; kag.stat.pos_change_time = "300"; }
-  cap("bg", 380, function (pm) { if (parseInt(pm.time) > 0) $(".chara_name_area").text(""); });
+  cap("bg", 380, function (pm) { bgUntil = Date.now() + (parseInt(pm.time) || 0) + 20; if (parseInt(pm.time) > 0) $(".chara_name_area").text(""); });
   cap("chara_show", 280, pace); cap("chara_hide", 240, pace);
 
   // ---- 4. タップで文章を最後まで出す ----
@@ -100,7 +139,8 @@
   // ずれたまま保存されたデータ（以前の版で、セーブ中に連打したときなど）を、ロードしたときに立て直す
   var load1 = kag.menu.loadGameData;
   kag.menu.loadGameData = function (d, o) {
-    opening = 0; finish(); stopDice = false;
+    opening = 0; finish(); stopDice = false; if (window.aruka_skip) window.aruka_skip(false);
+    hold = !!(d && d.stat && song && base(d.stat.current_bgm) == song && live()); setTimeout(function () { hold = false; }, 600);   // 同じ曲のセーブなら、流したまま
     if (d && d.stat && d.stat.is_wait) { d.stat.is_wait = false; d.stat.is_strong_stop = false; o = $.extend({}, o, { auto_next: "yes" }); }
     if (d && d.stat) { d.stat.is_click_text = false; d.stat.is_adding_text = false; d.stat.is_nowait = false; }
     var atChoice = d && d.stat && d.stat.is_strong_stop === true, r = load1.call(this, d, o);
@@ -165,6 +205,7 @@
   tags.jump.start = function (pm) {
     var me = this, to = String(pm.target || ""), title = to == "*to_title" || to == "*title";
     if (!(title || to == "*start" || (to == "*true" && kag.stat.current_scenario == "aruka_title.ks")) || !kag.tmp.ready_audio || $(".aruka_curtain").length) return jump0.apply(this, arguments);
+    if (to == "*start") places = {};
     curtain(function () { jump0.call(me, pm); }, title);
   };
 

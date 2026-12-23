@@ -501,3 +501,7 @@
 .aruka_fly i.c::before { width: 46%; height: 150%; left: 16%; bottom: 20%; } .aruka_fly i.c::after { width: 36%; height: 115%; right: 15%; bottom: 20%; }
 .aruka_fly i.w { background: rgba(255, 255, 255, 0.75); height: 4px; }
 @keyframes fly_cloud { from { transform: translateX(1400px); } to { transform: translateX(-460px); } }
+
+/* ---- 歩いているときの上下の動き（薬局からの帰り道） ---- */
+.fx_walk { animation: aruka_walk 0.62s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes aruka_walk { 0%, 100% { transform: translateY(0) rotate(-1.6deg); } 25% { transform: translateY(-13px) rotate(0deg); } 50% { transform: translateY(0) rotate(1.6deg); } 75% { transform: translateY(-13px) rotate(0deg); } }

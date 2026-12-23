@@ -163,7 +163,7 @@ DICE ROLL 01：やる気判定[r]
 
 *select01
 [cm]
-[bgm_normal]
+[bgm_select]
 ; ◆チェックポイント：SELECT 01
 [if exp="f.retrying"]
 [eval exp="f.retrying = false"]
@@ -293,7 +293,7 @@ DICE ROLL 02：回避判定[r]
 
 *select02
 [cm]
-[bgm_normal]
+[bgm_select]
 ; ◆チェックポイント：SELECT 02
 [if exp="f.retrying"]
 [eval exp="f.retrying = false"]
@@ -450,7 +450,7 @@ DICE ROLL 03：精神力判定[r]
 
 *select04
 [cm]
-[bgm_normal]
+[bgm_select]
 ; ◆チェックポイント：SELECT 04（猫）
 [if exp="f.retrying"]
 [eval exp="f.retrying = false"]
@@ -483,7 +483,7 @@ SELECT 03：猫が道をふさいでいる！　どうする？[r]
 
 *catpet
 [cm]
-[win_talk]
+[win_normal]
 #アルカ
 「よーしよしよし……」[p]
 [chara_fx name="neko" fx="jump"]
@@ -501,7 +501,7 @@ SELECT 03：猫が道をふさいでいる！　どうする？[r]
 
 *gaze
 [cm]
-[win_talk]
+[win_normal]
 #アルカ
 「……じーっ」[p]
 #
@@ -589,7 +589,7 @@ DICE ROLL 04：SANチェック[r]
 *shop
 [cm]
 [win_talk]
-[bgm_normal]
+[bgm_pharmacy]
 ; SCENE 07｜お薬屋さんに到着
 [bg storage="pharmacy.jpg" time="800"]
 #
@@ -622,7 +622,7 @@ DICE ROLL 04：SANチェック[r]
 
 *select05
 [cm]
-[bgm_normal]
+[bgm_select]
 ; ◆チェックポイント：SELECT 05（どこで買う？）
 [if exp="f.retrying"]
 [eval exp="f.retrying = false"]
@@ -641,15 +641,15 @@ SELECT 04：どこでお薬を買う？[r]
 
 *end10
 [cm]
-[win_talk]
+[win_pharmacy]
 ; NORMAL END 10｜灯台もと暗し
 #アルカ
 「も、戻りますっ！！」[p]
 [chara_hide name="yakuzaishi" time="300"]
-[bg storage="road.jpg" time="500"]
+[road_in]
 #
 アルカちゃんは、来た道を猛スピードで引き返しました。[p]
-[bg storage="pharmacy_near.jpg" time="800"]
+[near_in]
 そして、家のすぐ隣に建っているお薬屋さんを見つけたのです。[p]
 [chara_fx name="aruka" fx="jump"]
 [quake time="200" count="2" hmax="0" vmax="5"]
@@ -658,7 +658,7 @@ SELECT 04：どこでお薬を買う？[r]
 「最初からここに来ればよかった……」[p]
 #
 近所の薬剤師さんは話をじっくり聞いて、お父さんにぴったりのお薬を選んでくれました。[p]
-[bg storage="home.jpg" time="600"]
+[sabaku_out]
 [chara_show name="papa" face="default"]
 #お父さん
 「おお、効いてきたぞ……その、なんだ……ありがとな、アルカ」[p]
@@ -677,7 +677,7 @@ SELECT 04：どこでお薬を買う？[r]
 
 *choose
 [cm]
-[win_talk]
+[win_pharmacy]
 #アルカ
 「せっかくここまで来たんだもん！　ここで買う！」[p]
 #薬剤師
@@ -701,7 +701,7 @@ SELECT 04：どこでお薬を買う？[r]
 
 *select03
 [cm]
-[bgm_normal]
+[bgm_select]
 ; ◆チェックポイント：SELECT 03
 [if exp="f.retrying"]
 [eval exp="f.retrying = false"]
@@ -744,7 +744,7 @@ SELECT 05：どのお薬を買う？[r]
 *end06
 [cm]
 [win_talk]
-[bgm_normal]
+[go_home]
 ; GOOD END 06｜信じる者は救われる
 [bg storage="home.jpg" time="500"]
 [chara_show name="papa" face="default"]
@@ -775,7 +775,7 @@ SELECT 05：どのお薬を買う？[r]
 *end07
 [cm]
 [win_talk]
-[bgm_normal]
+[go_home]
 ; BAD END 07｜トイレとお友達
 [bg storage="home.jpg" time="500"]
 [chara_show name="papa" face="default"]
@@ -812,7 +812,7 @@ SELECT 05：どのお薬を買う？[r]
 *end08
 [cm]
 [win_talk]
-[bgm_normal]
+[go_home]
 ; HAPPY END？ 08｜パパ、若返る
 [bg storage="home.jpg" time="500"]
 [chara_show name="papa" face="default"]
@@ -845,7 +845,7 @@ SELECT 05：どのお薬を買う？[r]
 *end09
 [cm]
 [win_talk]
-[bgm_normal]
+[go_home]
 ; BAD END 09｜髪は長い友達
 [bg storage="home.jpg" time="500"]
 [chara_show name="papa" face="default"]
@@ -905,7 +905,7 @@ SELECT 05：どのお薬を買う？[r]
 「これ……。この瓶が、私を呼んでる……」[p]
 #
 ラベルには、読めないはずなのに読める文字で「おとうさん用」と書かれていました。[p]
-[bg storage="home.jpg" time="600"]
+[go_home_bg]
 [chara_show name="papa" face="default"]
 #お父さん
 「その、なんだ……ありがとな……これ、動いてないか？」[p]
@@ -1172,7 +1172,7 @@ SELECT 05：どのお薬を買う？[r]
 #アルカ
 「できたーっ！　特製・アルカスペシャル！」[p]
 [chara_hide name="yakuzaishi" time="300"]
-[bg storage="home.jpg" time="600"]
+[go_home_bg]
 [chara_show name="papa" face="default"]
 #
 お父さんは、ひとくちで元気になりました。[p]

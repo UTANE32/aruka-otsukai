@@ -1,30 +1,29 @@
 /* アルカちゃんのおつかい オート・スキップのボタン v1.0
    ・オート　：文字の長さに合わせて待ってから、自動でタップしたのと同じように進む。選択肢とダイスでは待つ
-   ・スキップ：本体のスキップを使う。選択肢・ダイス・エンド画面で自動的に止まる
+   ・スキップ：もう一度押すまで続く。選択肢・ダイス・エンド画面・メニューでは待ち、そのあとまた自動で続ける（タイトルに戻る・ロードすると切れる）
    見た目は aruka_ui.css の .aruka_play */
 (function () {
   if (window.aruka_play_on) return;
   window.aruka_play_on = true;
   var AUTO_BASE = 1200, AUTO_PER_CHAR = 65;   // オートの待ち時間（ミリ秒）：基本 ＋ 1文字あたり
-  var auto = false, key = "", since = 0;
+  var auto = false, skip = false, key = "", since = 0, result = 0;
   function kag() { return window.TYRANO && TYRANO.kag; }
   // 「タップ待ち」になっているか（[p] か [l] で止まっていて、押せる状態）
   function waiting(k) {
     var t = k.ftag.array_tag && k.ftag.array_tag[k.ftag.current_order_index];
     return !!t && (t.name == "p" || t.name == "l") && $(".layer_event_click").css("display") != "none" && !k.stat.is_adding_text && !k.stat.is_strong_stop && !k.stat.is_wait;
   }
-  // ボタンを出す場面か（タイトル・選択肢・ダイス・エンド画面では隠す。メニューを開いている間は、後ろにそのまま見せておく）
+  // ボタンを出す場面か（タイトルとエンド画面だけ隠す。選択肢・ダイス・メニューの間も出しておく）
   function shown(k) {
-    return k.stat.f.aruka_hud !== false && $(".message0_fore").css("display") != "none" && !k.stat.is_hide_message && !k.stat.f.aruka_rolling
-      && !$(".glink_button, .end_ui, .aruka_gold, .aruka_tap").length;
+    return k.stat.f.aruka_hud !== false && $(".message0_fore").css("display") != "none" && !k.stat.is_hide_message && !$(".end_ui, .aruka_tap").length;
   }
-  function talking(k) { return shown(k) && $(".layer_menu").css("display") == "none"; }   // いま会話を進められるか
+  function open() { return $(".layer_menu").css("display") != "none" || $(".remodal-overlay").css("display") == "block"; }   // メニューや確認の画面
+  // 自動で進めず、プレイヤーを待つ場面か
+  function hold(k) { return open() || k.stat.f.aruka_rolling === true || $(".glink_button, .end_ui, .aruka_gold, .aruka_tap, .aruka_curtain, .aruka_saving").length > 0; }
   function tap() { $(".layer_event_click").trigger("click"); }
   function setAuto(on) { auto = on; key = ""; }
-  function setSkip(on) {
-    var k = kag(); k.stat.is_skip = on;
-    if (on) { setAuto(false); if (waiting(k)) tap(); }
-  }
+  function setSkip(on) { skip = on; result = 0; kag().stat.is_skip = false; if (on) setAuto(false); }
+  window.aruka_skip = setSkip;
   function build() {
     var $b = $('<div class="aruka_play" data-html2canvas-ignore="true">'   // セーブのサムネイルには写さない
       + '<span class="auto" title="オート" role="button" aria-label="オート"><svg viewBox="0 0 24 24"><path class="play" d="M8 5.5v13l10.5-6.5z"/><path class="pause" d="M8.5 6v12M15.5 6v12"/></svg></span>'
@@ -32,22 +31,26 @@
     // ゲーム本体に「画面をタップした」と思われないように、ここで止める
     $b.on("mousedown mouseup touchstart touchend click", function (e) { e.stopPropagation(); });
     window.aruka_press($b.find("span"), function () {
-      var k = kag(), $t = $(this); if (!talking(k)) return;
-      if ($t.hasClass("auto")) { k.stat.is_skip = false; setAuto(!auto); } else setSkip(k.stat.is_skip !== true);
+      var k = kag(), $t = $(this); if (!shown(k) || open()) return;
+      if ($t.hasClass("auto")) { setSkip(false); setAuto(!auto); } else setSkip(!skip);
       draw(k);
     });
     $(".tyrano_base").append($b); return $b;
   }
   function draw(k) {
     var $b = $(".aruka_play"); if (!$b.length) $b = build();
-    $b.toggle(shown(k)); $b.find(".auto").toggleClass("on", auto); $b.find(".skip").toggleClass("on", k.stat.is_skip === true);
+    $b.toggle(shown(k)); $b.find(".auto").toggleClass("on", auto); $b.find(".skip").toggleClass("on", skip);
   }
   function tick() {
     var k = kag(); if (!k || !k.stat || !k.stat.f || !$(".tyrano_base").length) return;
-    if (k.stat.f.aruka_hud === false) setAuto(false);                                   // タイトルに戻ったら切る
-    if (k.stat.is_skip === true && $(".glink_button, .end_ui, .aruka_gold").length) k.stat.is_skip = false;
+    if (k.stat.f.aruka_hud === false) { setAuto(false); skip = false; }                // タイトルに戻ったら切る
+    var dice = $(".dice_ui").length > 0;
+    if (!skip || dice || hold(k)) k.stat.is_skip = false;
+    else { k.stat.is_skip = true; if (waiting(k)) tap(); }
+    // スキップ中でも、ダイスの結果は少しだけ見せてから進む
+    if (skip && dice && !hold(k) && waiting(k)) { if (!result) result = Date.now(); else if (Date.now() - result > 1100) { result = 0; tap(); } } else result = 0;
     draw(k);
-    if (!auto || k.stat.is_skip === true || !talking(k) || !waiting(k)) { key = ""; return; }
+    if (!auto || skip || !shown(k) || hold(k) || !waiting(k)) { key = ""; return; }
     var s = $(".message0_fore .message_inner").text(), now = k.stat.current_scenario + ":" + k.ftag.current_order_index + ":" + s;
     if (now !== key) { key = now; since = Date.now(); return; }
     if (Date.now() - since > AUTO_BASE + AUTO_PER_CHAR * s.length) { key = ""; tap(); }
