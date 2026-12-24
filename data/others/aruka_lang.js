@@ -583,7 +583,18 @@
     "覚醒した頭脳が生んだ奇跡の薬。レシピは、本人が忘れたため失われた。": "A miracle drug from an awakened mind. The recipe has been lost, because she forgot it.",
     "なんかこう、シャッてやってギュッてしたの": "I just kinda went “swish” and then “squish.”",
     "おまえが、その……元気なら、父さんはそれでいいんだ": "As long as you're, uh... doing well, that's all I need.",
-    "遊んでくれてありがとう！　気に入ったら、アルカちゃんのラムネ代をどうぞ": "Thanks for playing! If you liked it, buy Aruka a fizzy candy"
+    "遊んでくれてありがとう！　気に入ったら、アルカちゃんのラムネ代をどうぞ": "Thanks for playing! If you liked it, buy Aruka a fizzy candy",
+    "ふつう": "Normal",
+    "設定": "Settings",
+    "全体の音量": "Master",
+    "BGM": "Music",
+    "効果音": "Sound FX",
+    "文字の速さ": "Text Speed",
+    "ゆっくり": "Slow",
+    "はやい": "Fast",
+    "いっきに": "Instant",
+    "はじめの設定に戻す": "Reset to Default",
+    "文字は、このくらいの速さで表示されます。": "Text will appear at about this speed."
   };
 
   // 数字などが入って変わる文。[日本語の形, 英語の形]
@@ -634,6 +645,7 @@
   function apply() {
     root.lang = en ? "en" : "ja"; $(root).toggleClass("aruka_en", en); document.title = en ? "Aruka's Little Errand" : "アルカちゃんのおつかい";
     kag.config.chSpeed = en ? "15" : speed[0]; kag.config.autoSpeedWithText = en ? "30" : speed[1];   // 英語は文字数が多いので、1文字を速くして、かかる時間をそろえる
+    if (window.aruka_config) aruka_config.apply();   // 設定画面で選んだ速さ
   }
 
   // ---- 絵：文字が入っているものだけ、英語用に差しかえる ----

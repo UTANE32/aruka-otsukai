@@ -351,7 +351,7 @@
 .aruka_detail .line span { font-size: 22px; line-height: 1.4; }
 .aruka_detail .aruka_sys_close { left: auto; right: 22px; top: 22px; z-index: 2; }
 /* メニュー：6ボタンに合わせて高さを詰める。一覧はメニューから開いても左寄せ */
-.aruka_sys_menu .block_menu .aruka_sys_btn { padding: 7px 0; }
+.aruka_sys_menu .block_menu .aruka_sys_btn { padding: 4px 0; }
 .aruka_sys_list { text-align: left; }
 /* 一覧の右上（×の左）に置く「記録をリセット」 */
 .aruka_reset { position: absolute; left: 830px; top: 72px; width: 250px; height: 42px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 999px; border: 3px solid #C9BDB6; background: #FFFFFF; color: #8A7468; font-size: 16px; font-weight: bold; cursor: pointer; }
@@ -549,3 +549,24 @@ html.remodal-is-locked .aruka_sys_menu { visibility: hidden; }
 /* 投げ銭のお願い（itch.io版のエンド14だけ） */
 .aruka_tip { position: absolute; left: 0; width: 1280px; top: 533px; z-index: 50; text-align: center; font-family: ArukaMaru, sans-serif; font-size: 18px; font-weight: bold; color: #D9706A; animation: aruka_tip 0.8s 0.6s both; pointer-events: none; }
 @keyframes aruka_tip { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- 設定（aruka_config.js） ---- */
+.aruka_gear { position: absolute; right: 250px; top: 20px; z-index: 999999; display: flex; align-items: center; gap: 6px; padding: 9px 20px 10px 16px; border: 3px solid #EF8F86; border-radius: 999px; background: rgba(255, 250, 242, 0.96); box-shadow: 0 4px 0 rgba(217, 112, 106, 0.55); font: bold 20px/26px ArukaMaru, sans-serif; color: #D9706A; cursor: pointer; user-select: none; }
+.aruka_gear svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+@media (hover: hover) { .aruka_gear:hover { background: #EF8F86; color: #FFFFFF; } }
+.aruka_set { z-index: 1000000000; text-align: left; user-select: none; -webkit-user-select: none; }
+.aruka_set_body { position: absolute; left: 170px; top: 158px; width: 940px; }
+.aruka_set_row { display: flex; align-items: center; height: 72px; }
+.aruka_set_row label { width: 210px; font-size: 26px; font-weight: bold; }
+.aruka_set_row > b { width: 90px; text-align: right; font-size: 28px; color: #D9706A; }
+.aruka_set_bar { flex: 1; height: 64px; padding: 0 20px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+.aruka_set_bar i { position: relative; flex: 1; height: 16px; border-radius: 999px; background: #FCE3DF; }
+.aruka_set_bar u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: #EF8F86; }
+.aruka_set_bar em { position: absolute; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; box-sizing: border-box; border: 4px solid #EF8F86; border-radius: 50%; background: #FFFFFF; box-shadow: 0 3px 0 rgba(217, 112, 106, 0.55); }
+.aruka_set_bar.hold em { background: #FFEDEA; }
+.aruka_set_pick { flex: 1; display: flex; gap: 14px; }
+.aruka_set_pick span { flex: 1; padding: 9px 0; border: 3px solid #EF8F86; border-radius: 999px; background: #FFFAF2; text-align: center; font-size: 22px; font-weight: bold; line-height: 30px; cursor: pointer; }
+.aruka_set_pick span.on { background: #EF8F86; color: #FFFFFF; }
+.aruka_set_try { margin: 12px 0 0 210px; padding: 14px 24px; min-height: 34px; border: 2px dashed #F3C2BB; border-radius: 18px; background: #FFFFFF; font-size: 24px; line-height: 34px; }
+.aruka_set_reset { position: absolute; left: 490px; top: 574px; width: 300px; box-sizing: border-box; padding: 8px 0; border: 3px solid #EFA9A1; border-radius: 999px; background: #FFFAF2; color: #D9706A; text-align: center; font-size: 20px; font-weight: bold; line-height: 28px; cursor: pointer; }
+@media (hover: hover) { .aruka_set_pick span:not(.on):hover, .aruka_set_reset:hover { background: #FFEDEA; } }

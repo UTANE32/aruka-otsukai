@@ -5,11 +5,12 @@
 	<div class="block_menu">
 		<img class="aruka_sys_bg" src="./data/image/ui/menu_overlay.png">
 		<div class="aruka_menu_title">MENU</div>
-		<div class="aruka_sys_btn menu_save" style="top:190px;">セーブ</div>
-		<div class="aruka_sys_btn menu_load" style="top:258px;">ロード</div>
-		<div class="aruka_sys_btn aruka_menu_log" style="top:326px;">バックログ</div>
-		<div class="aruka_sys_btn aruka_menu_end" style="top:394px;">エンディング一覧</div>
-		<div class="aruka_sys_btn menu_back_title" style="top:462px;">タイトルへ</div>
+		<div class="aruka_sys_btn menu_save" style="top:186px;">セーブ</div>
+		<div class="aruka_sys_btn menu_load" style="top:246px;">ロード</div>
+		<div class="aruka_sys_btn aruka_menu_log" style="top:306px;">バックログ</div>
+		<div class="aruka_sys_btn aruka_menu_end" style="top:366px;">エンディング一覧</div>
+		<div class="aruka_sys_btn aruka_menu_set" style="top:426px;">設定</div>
+		<div class="aruka_sys_btn menu_back_title" style="top:486px;">タイトルへ</div>
 		<div class="aruka_sys_btn menu_close" style="top:556px;">ゲームに戻る</div>
 	</div>
 
@@ -17,6 +18,10 @@
 	// バックログ（本体のメニューにはボタンが無いので自前で呼ぶ）
 	aruka_press($(".aruka_menu_log"), function () {
 		TYRANO.kag.menu.displayLog();
+	});
+	// 設定（data/others/aruka_config.js）。閉じるとメニューに戻る
+	aruka_press($(".aruka_menu_set"), function () {
+		aruka_config.show($(".aruka_sys_menu"));
 	});
 	// エンディング一覧（data/others/aruka_endings.js）。閉じるとメニューに戻る
 	aruka_press($(".aruka_menu_end"), function () {

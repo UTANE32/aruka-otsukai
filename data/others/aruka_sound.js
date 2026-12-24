@@ -53,6 +53,7 @@
     last.roll = last.siren = false;
   }
   window.aruka_hush = hush;
+  window.aruka_se_volume = function () { $.each(cache, function (n) { get(n); }); };   // 設定で音量を変えたとき、用意ずみの音にも効かせる
   window.aruka_se = play;   // マクロから aruka_se("se_jump") のように呼ぶ
 
   // エンド画面：BGMを静かに消して、種類に合った短い曲を鳴らす
@@ -99,8 +100,8 @@
     var $t = $(e.target); if (!$t.closest) return;
     if ($t.closest(".glink_button").length && $(".end_ui").length && !left && !(/^(タイトルへ|Title Screen)$/.test($t.closest(".glink_button").text()) && !$t.closest(".glink_button")[0].aruka_yes)) { left = true; last.end = ""; hush(); }
     if ($t.closest(".aruka_sys_close, .menu_close").length) play("se_close");
-    else if ($t.closest(".aruka_sysbtn").length) play("se_open");
-    else if ($t.closest(".glink_button, .aruka_sys_btn, .save_display_area, .aruka_end.got, .aruka_reset, .aruka_gold span, .aruka_gold em, .aruka_play span, .aruka_code_go, .aruka_hint, .aruka_del, .aruka_pages span, .remodal-confirm, .remodal-cancel").length) play("se_select");
+    else if ($t.closest(".aruka_sysbtn, .aruka_gear").length) play("se_open");
+    else if ($t.closest(".glink_button, .aruka_sys_btn, .save_display_area, .aruka_end.got, .aruka_reset, .aruka_gold span, .aruka_gold em, .aruka_play span, .aruka_code_go, .aruka_hint, .aruka_del, .aruka_pages span, .remodal-confirm, .remodal-cancel, .aruka_lang span, .aruka_set_pick span, .aruka_set_reset").length) play("se_select");
   };
   document.addEventListener("click", window.aruka_sound_click, true);
 })();

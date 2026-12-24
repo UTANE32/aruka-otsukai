@@ -251,7 +251,7 @@
     var p = (e.changedTouches && e.changedTouches[0]) || e;
     if (e.type == "touchstart" || e.type == "mousedown") { if (e.button) return; down = g; down.aruka_xy = [p.clientX, p.clientY]; $(g).addClass("aruka_down"); }
     else if (e.type == "touchend" || e.type == "mouseup") {
-      if (down === g && g.aruka_xy && Math.abs(p.clientX - g.aruka_xy[0]) + Math.abs(p.clientY - g.aruka_xy[1]) < 60) { if (e.type == "touchend" && window.aruka_sound_click) window.aruka_sound_click({ target: g }); down = null; choose(g); }
+      if (down === g && g.aruka_xy && Math.abs(p.clientX - g.aruka_xy[0]) + Math.abs(p.clientY - g.aruka_xy[1]) < 60) { if (window.aruka_sound_click) window.aruka_sound_click({ target: g }); down = null; choose(g); }
       else $(g).removeClass("aruka_down");
     }
   }
